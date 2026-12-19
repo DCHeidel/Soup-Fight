@@ -43,7 +43,7 @@ input{font:900 18px Nunito,system-ui,sans-serif;min-height:50px;padding:0 14px;b
 .scr.on{display:flex}
 .scr.dim{background:rgba(29,21,18,.8);justify-content:center}
 .card{width:100%;max-width:430px;display:flex;flex-direction:column;gap:14px;margin:auto 0;background:var(--cream);border:3px solid var(--ink);border-radius:20px;padding:20px;box-shadow:6px 7px 0 var(--ink)}
-.hero{width:100%;max-width:300px;align-self:center;margin:-8px 0 -18px}
+.hero{display:block;width:calc(100% + 12px);max-width:none;margin:-6px -6px 2px;align-self:center}
 h1{font:66px/.9 'Lilita One',sans-serif;margin:0;text-align:center;color:var(--red);-webkit-text-stroke:2px var(--ink);text-shadow:0 5px 0 var(--ink)}
 h2{font:28px/1.05 'Lilita One',sans-serif;margin:0}
 h3{font:21px/1.1 'Lilita One',sans-serif;margin:0}
@@ -83,18 +83,148 @@ label{font-weight:900;display:flex;flex-direction:column;gap:6px}
 </style>
 
 <section id="title" class="scr on"><div class="card">
-<svg class="hero" viewBox="0 0 300 170" aria-hidden="true">
- <g stroke="#1d1512" stroke-width="5" stroke-linecap="round">
-  <line x1="40" y1="20" x2="190" y2="112" stroke="#5b6470" stroke-width="12"/><line x1="260" y1="20" x2="110" y2="112" stroke="#5b6470" stroke-width="12"/>
-  <ellipse cx="34" cy="20" rx="26" ry="20" fill="#b9c2cc"/><ellipse cx="34" cy="18" rx="17" ry="12" fill="#e5482d" stroke="none"/>
-  <ellipse cx="266" cy="20" rx="26" ry="20" fill="#b9c2cc"/><ellipse cx="266" cy="18" rx="17" ry="12" fill="#8cc63f" stroke="none"/>
-  <path d="M62 92h176v42a32 32 0 0 1-32 32H94a32 32 0 0 1-32-32z" fill="#7d8691"/>
-  <rect x="44" y="96" width="22" height="14" rx="6" fill="#5b6470"/><rect x="234" y="96" width="22" height="14" rx="6" fill="#5b6470"/>
-  <ellipse cx="150" cy="92" rx="90" ry="18" fill="#c3cad2"/>
+<svg class="hero" viewBox="0 -16 400 286" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An angry chef runs off stirring his pot while a second angry chef flings a ladle of chunky pea stew at him">
+ <defs><clipPath id="hc"><rect x="2" y="-14" width="396" height="282" rx="22"/></clipPath>
+  <pattern id="sub" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#fff3d6"/><path d="M0 19.5H40M20 0V10M0 10H40M0 0V0M40 10V20" stroke="#ead9b2" stroke-width="2"/><path d="M0 10V20" stroke="#ead9b2" stroke-width="2"/></pattern>
+  <pattern id="flr" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#5a7083"/><rect width="20" height="20" fill="#647b8e"/><rect x="20" y="20" width="20" height="20" fill="#647b8e"/></pattern>
+ </defs>
+ <g clip-path="url(#hc)">
+  <rect y="-16" width="400" height="290" fill="url(#sub)"/>
+  <rect y="214" width="400" height="60" fill="url(#flr)"/>
+  <rect y="210" width="400" height="6" fill="#40525f"/>
+  <!-- wall shelf with pans -->
  </g>
- <ellipse cx="150" cy="93" rx="78" ry="12" fill="#f2c21b"/>
- <g fill="#e5482d"><circle cx="118" cy="70" r="12"/><circle cx="100" cy="52" r="6"/><circle cx="132" cy="46" r="5"/></g>
- <g fill="#8cc63f"><circle cx="184" cy="68" r="12"/><circle cx="204" cy="50" r="6"/><circle cx="170" cy="44" r="5"/></g>
+
+ <!-- near-miss splat behind the runner -->
+ <g>
+  <path d="M168 236c6-12 26-14 34-6 10-6 26 0 26 10 8 4 2 14-8 13-6 8-24 6-30 0-12 4-28-4-22-17z" fill="#8cc63f" stroke="#1d1512" stroke-width="2.5"/>
+  <circle cx="236" cy="228" r="5" fill="#8cc63f"/><circle cx="160" cy="248" r="4" fill="#8cc63f"/><circle cx="244" cy="244" r="3" fill="#8cc63f"/>
+  <rect x="186" y="236" width="7" height="7" rx="2" fill="#f2a39c" stroke="#1d1512" stroke-width="1.2" transform="rotate(20 189 239)"/>
+  <rect x="204" y="240" width="7" height="6" rx="2" fill="#f08a24" stroke="#1d1512" stroke-width="1.2"/>
+  <circle cx="216" cy="234" r="3" fill="#3f6d17"/><circle cx="196" cy="246" r="2.6" fill="#3f6d17"/>
+ </g>
+
+ <!-- ===== Chef Tomato: fleeing left, stirring, glaring back ===== -->
+ <ellipse cx="128" cy="240" rx="52" ry="7" fill="rgba(0,0,0,.22)"/>
+ <g stroke-linecap="round" stroke-linejoin="round">
+  <!-- back leg -->
+  <path d="M142 176 L166 198 L182 226" fill="none" stroke="#1d1512" stroke-width="20"/>
+  <path d="M142 176 L166 198 L182 226" fill="none" stroke="#2b2f36" stroke-width="14"/>
+  <ellipse cx="190" cy="228" rx="15" ry="8" fill="#1d1512" transform="rotate(18 190 228)"/>
+  <!-- front leg (kicked up) -->
+  <path d="M120 178 L96 192 L84 220" fill="none" stroke="#1d1512" stroke-width="20"/>
+  <path d="M120 178 L96 192 L84 220" fill="none" stroke="#2b2f36" stroke-width="14"/>
+  <ellipse cx="76" cy="222" rx="15" ry="8" fill="#1d1512" transform="rotate(-10 76 222)"/>
+  <!-- body -->
+  <ellipse cx="132" cy="142" rx="42" ry="46" fill="#fff" stroke="#1d1512" stroke-width="4" transform="rotate(-14 132 142)"/>
+  <path d="M106 130 Q128 122 156 128 L154 176 Q130 190 108 178 Z" fill="#e5482d" stroke="#1d1512" stroke-width="3"/>
+  <path d="M112 132 Q130 127 150 131" fill="none" stroke="#9c2a16" stroke-width="3"/>
+  <circle cx="140" cy="112" r="3.2" fill="#1d1512"/><circle cx="128" cy="108" r="3.2" fill="#1d1512"/>
+  <!-- pot under left arm -->
+  <rect x="44" y="128" width="12" height="8" rx="3" fill="#5b6470" stroke="#1d1512" stroke-width="2.5"/>
+  <path d="M52 124 H104 V156 Q104 170 90 170 H66 Q52 170 52 156 Z" fill="#9aa4ae" stroke="#1d1512" stroke-width="3.5"/>
+  <ellipse cx="78" cy="124" rx="28" ry="8" fill="#c3cad2" stroke="#1d1512" stroke-width="3"/>
+  <ellipse cx="78" cy="124" rx="22" ry="5" fill="#e5482d"/>
+  <rect x="66" y="121" width="5" height="4" fill="#f08a24"/><rect x="84" y="122" width="5" height="4" fill="#f1dfae"/>
+  <!-- slosh -->
+  <path d="M60 120 q-6-10 2-16 q2 8 8 10" fill="#e5482d" stroke="#1d1512" stroke-width="2"/>
+  <circle cx="54" cy="104" r="3.5" fill="#e5482d"/><circle cx="96" cy="108" r="3" fill="#e5482d"/>
+  <!-- arm holding pot -->
+  <path d="M116 116 Q96 128 96 140" fill="none" stroke="#1d1512" stroke-width="20"/>
+  <path d="M116 116 Q96 128 96 140" fill="none" stroke="#fff" stroke-width="13"/>
+  <!-- wooden spoon + stirring arm -->
+  <line x1="80" y1="122" x2="106" y2="70" stroke="#1d1512" stroke-width="9"/>
+  <line x1="80" y1="122" x2="106" y2="70" stroke="#c98f52" stroke-width="5"/>
+  <path d="M152 114 Q132 86 110 80" fill="none" stroke="#1d1512" stroke-width="20"/>
+  <path d="M152 114 Q132 86 110 80" fill="none" stroke="#fff" stroke-width="13"/>
+  <circle cx="106" cy="78" r="9" fill="#f0c294" stroke="#1d1512" stroke-width="3"/>
+  <!-- stir swoosh -->
+  <path d="M60 98 Q78 86 98 96" fill="none" stroke="#1d1512" stroke-width="2.5" stroke-dasharray="4 5"/>
+  <!-- head looking back -->
+  <circle cx="150" cy="72" r="30" fill="#f0c294" stroke="#1d1512" stroke-width="4"/>
+  <ellipse cx="128" cy="78" rx="6" ry="9" fill="#e9b07e" stroke="#1d1512" stroke-width="3"/>
+  <ellipse cx="164" cy="70" rx="7.5" ry="9" fill="#fff" stroke="#1d1512" stroke-width="2.5"/>
+  <circle cx="168" cy="72" r="4" fill="#1d1512"/>
+  <path d="M150 57 L177 64" stroke="#1d1512" stroke-width="6"/>
+  <ellipse cx="178" cy="80" rx="6" ry="5" fill="#e9a070" stroke="#1d1512" stroke-width="2.5"/>
+  <rect x="152" y="86" width="20" height="9" rx="3" fill="#fff" stroke="#1d1512" stroke-width="2.5"/>
+  <path d="M157 86V95M162 86V95M167 86V95" stroke="#1d1512" stroke-width="1.5"/>
+  <!-- sweat -->
+  <path d="M122 50 q-5 8 0 11 q5-3 0-11z" fill="#9fd8ff" stroke="#1d1512" stroke-width="2"/>
+  <path d="M116 64 q-4 6 0 9 q4-3 0-9z" fill="#9fd8ff" stroke="#1d1512" stroke-width="2"/>
+  <!-- toque, flying back a bit -->
+  <g transform="rotate(14 150 44)">
+   <rect x="126" y="38" width="48" height="13" rx="4" fill="#fff" stroke="#1d1512" stroke-width="3"/>
+   <circle cx="134" cy="26" r="13" fill="#fff" stroke="#1d1512" stroke-width="3"/>
+   <circle cx="166" cy="26" r="13" fill="#fff" stroke="#1d1512" stroke-width="3"/>
+   <circle cx="150" cy="18" r="16" fill="#fff" stroke="#1d1512" stroke-width="3"/>
+   <path d="M128 36 H172" stroke="#fff" stroke-width="7"/>
+  </g>
+ </g>
+ <g stroke="#e0241b" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M184 46 q5 5 0 10"/><path d="M194 46 q-5 5 0 10"/><path d="M184 46 q5 -5 10 0"/><path d="M184 56 q5 5 10 0"/></g>
+ <!-- speed lines -->
+ <g stroke="#1d1512" stroke-width="3.5" stroke-linecap="round" opacity=".55"><path d="M196 132H220"/><path d="M200 148H232"/><path d="M194 164H214"/></g>
+
+ <!-- ===== Chef Pea: winding up, flinging stew ===== -->
+ <ellipse cx="312" cy="240" rx="56" ry="7" fill="rgba(0,0,0,.22)"/>
+ <g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M296 182 L284 206 L268 226" fill="none" stroke="#1d1512" stroke-width="22"/>
+  <path d="M296 182 L284 206 L268 226" fill="none" stroke="#2b2f36" stroke-width="16"/>
+  <ellipse cx="260" cy="229" rx="16" ry="8" fill="#1d1512"/>
+  <path d="M328 182 L342 206 L352 226" fill="none" stroke="#1d1512" stroke-width="22"/>
+  <path d="M328 182 L342 206 L352 226" fill="none" stroke="#2b2f36" stroke-width="16"/>
+  <ellipse cx="362" cy="229" rx="16" ry="8" fill="#1d1512"/>
+  <ellipse cx="312" cy="146" rx="50" ry="50" fill="#fff" stroke="#1d1512" stroke-width="4"/>
+  <path d="M280 134 Q312 124 344 134 L340 186 Q312 200 284 186 Z" fill="#8cc63f" stroke="#1d1512" stroke-width="3"/>
+  <path d="M288 138 Q312 131 336 138" fill="none" stroke="#557a1f" stroke-width="3"/>
+  <circle cx="306" cy="112" r="3.2" fill="#1d1512"/><circle cx="320" cy="112" r="3.2" fill="#1d1512"/>
+  <!-- pointing fist -->
+  <path d="M284 122 Q266 124 252 116" fill="none" stroke="#1d1512" stroke-width="20"/>
+  <path d="M284 122 Q266 124 252 116" fill="none" stroke="#fff" stroke-width="13"/>
+  <circle cx="246" cy="114" r="10" fill="#f0c294" stroke="#1d1512" stroke-width="3"/>
+  <path d="M238 108 L228 104" stroke="#1d1512" stroke-width="7"/><path d="M238 108 L228 104" stroke="#f0c294" stroke-width="3"/>
+  <!-- head -->
+  <circle cx="308" cy="78" r="33" fill="#f0c294" stroke="#1d1512" stroke-width="4"/>
+  <ellipse cx="341" cy="82" rx="6" ry="9" fill="#e9b07e" stroke="#1d1512" stroke-width="3"/>
+  <ellipse cx="292" cy="74" rx="7.5" ry="9" fill="#fff" stroke="#1d1512" stroke-width="2.5"/>
+  <circle cx="288" cy="76" r="4" fill="#1d1512"/>
+  <path d="M280 62 L304 70" stroke="#1d1512" stroke-width="6.5"/>
+  <circle cx="280" cy="86" r="7" fill="#e9a070" stroke="#1d1512" stroke-width="2.5"/>
+  <ellipse cx="290" cy="102" rx="11" ry="9" fill="#6a1f12" stroke="#1d1512" stroke-width="3"/>
+  <ellipse cx="292" cy="106" rx="6" ry="3.5" fill="#e5482d"/>
+  <path d="M270 94 Q280 86 290 94 Q300 86 312 94 Q302 100 290 96 Q280 100 270 94Z" fill="#5a3a22" stroke="#1d1512" stroke-width="2"/>
+  <!-- anger mark -->
+  <g stroke="#e0241b" stroke-width="4" fill="none"><path d="M350 30 q6 6 0 12"/><path d="M362 30 q-6 6 0 12"/><path d="M350 30 q6 -6 12 0"/><path d="M350 42 q6 6 12 0"/></g>
+  <!-- tall toque -->
+  <rect x="282" y="40" width="54" height="14" rx="4" fill="#fff" stroke="#1d1512" stroke-width="3"/>
+  <path d="M286 42 C268 34 270 6 290 10 C292 -6 326 -6 328 10 C350 6 352 34 332 42Z" fill="#fff" stroke="#1d1512" stroke-width="3"/>
+  <!-- throwing arm overhead -->
+  <path d="M338 118 Q362 96 356 62" fill="none" stroke="#1d1512" stroke-width="20"/>
+  <path d="M338 118 Q362 96 356 62" fill="none" stroke="#fff" stroke-width="13"/>
+  <line x1="356" y1="60" x2="292" y2="0" stroke="#1d1512" stroke-width="10"/>
+  <line x1="356" y1="60" x2="292" y2="0" stroke="#5b6470" stroke-width="6"/>
+  <circle cx="356" cy="62" r="10" fill="#f0c294" stroke="#1d1512" stroke-width="3"/>
+  <ellipse cx="282" cy="-4" rx="16" ry="11" fill="#b9c2cc" stroke="#1d1512" stroke-width="3" transform="rotate(-30 282 -4)"/><ellipse cx="280" cy="-6" rx="9" ry="5" fill="#8cc63f" transform="rotate(-30 280 -6)"/>
+ </g>
+
+ <!-- flying stew from the ladle toward the runner -->
+ <g stroke="#1d1512" stroke-width="2.5">
+  <path d="M268 -4 C244 -8 218 8 204 34 C216 22 236 18 250 24 C244 14 256 4 270 6Z" fill="#8cc63f"/>
+  <circle cx="196" cy="42" r="10" fill="#8cc63f"/>
+  <circle cx="214" cy="56" r="7" fill="#8cc63f"/>
+  <circle cx="186" cy="62" r="6" fill="#8cc63f"/>
+  <circle cx="226" cy="18" r="5" fill="#8cc63f"/>
+  <circle cx="200" cy="74" r="4.5" fill="#8cc63f"/>
+ </g>
+ <g stroke="#1d1512" stroke-width="1.4">
+  <rect x="236" y="20" width="8" height="7" rx="2" fill="#f2a39c" transform="rotate(-20 240 23)"/>
+  <rect x="220" y="28" width="7" height="7" rx="2" fill="#f08a24"/>
+  <rect x="192" y="38" width="7" height="6" rx="2" fill="#f1dfae"/>
+  <circle cx="256" cy="28" r="3.4" fill="#3f6d17"/><circle cx="210" cy="54" r="3" fill="#3f6d17"/>
+  <rect x="181" y="58" width="6" height="6" rx="2" fill="#f08a24" transform="rotate(25 184 61)"/>
+ </g>
+ <g stroke="#1d1512" stroke-width="2.5" stroke-linecap="round" opacity=".5" fill="none"><path d="M258 -10 Q236 -12 216 0"/><path d="M270 40 Q250 46 232 42"/></g>
+ <rect x="2" y="-14" width="396" height="282" rx="22" fill="none" stroke="#1d1512" stroke-width="4"/>
 </svg>
 <button class="upd big red" type="button" hidden>New recipe available! Tap to update</button>
 <h1>Soup Fight!</h1>
@@ -150,7 +280,7 @@ label{font-weight:900;display:flex;flex-direction:column;gap:6px}
 <script>
 {
 const $=i=>document.getElementById(i);
-const W=900,H=1400,CELL=10,GW=W/CELL,GH=H/CELL,DUR=90,PR=38,TR=26,PU_EVERY=15000,POP=10,MAXSH=9,COST=12,VERSION='6';
+const W=900,H=1400,CELL=10,GW=W/CELL,GH=H/CELL,DUR=90,PR=38,TR=26,PU_EVERY=15000,POP=10,MAXSH=9,COST=12,VERSION='7';
 const COLORS=['#e5482d','#8cc63f','#b5195b','#f2c21b'],DARK=['#9c2a16','#557a1f','#6e0d36','#a07c00'];
 const CNAMES=['Tomato','Pea','Borscht','Chowder'];
 const SPAWNS=[[450,1300],[450,100],[90,700],[810,700]];
