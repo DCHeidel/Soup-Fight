@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Soup Fight</title>
-<meta name="claude:search" content="A top-down soup food-fight game for phones. Big dueling chefs waddle around a restaurant kitchen by tilting the phone, tracking soup across the tiles, and sling ladles of soup by dragging toward a rival. Each hit makes a chef fatter and slower until they pop; power-ups like broccoli, beans, chili peppers, garlic, a bottomless pot and ice cubes drop into the middle every 15 seconds. Practice against bot chefs or duel friends online with a kitchen code.">
+<meta name="claude:search" content="A top-down soup food-fight game for phones. Big dueling chefs waddle around a restaurant kitchen by tilting the phone, tracking soup across the tiles, and sling ladles of chunky stew by dragging toward a rival. Each hit makes a chef fatter and slower until they pop; power-ups like broccoli, beans, chili peppers, garlic, a bottomless pot and ice cubes drop into the middle every 15 seconds. Practice against bot chefs or duel friends online with a kitchen code.">
 <meta name="theme-color" content="#d8322a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -179,9 +179,22 @@ const PS=.5;
 const pc=document.createElement('canvas');pc.width=W*PS;pc.height=H*PS;const px=pc.getContext('2d');
 function resetPaint(){px.setTransform(1,0,0,1,0,0);px.clearRect(0,0,pc.width,pc.height);px.setTransform(PS,0,0,PS,0,0)}
 function dot(x,y,r,ci){px.fillStyle=COLORS[ci];px.beginPath();px.arc(x,y,r,0,6.2832);px.fill();mark(x,y,r,ci+1)}
-function splash(x,y,r,ci,rng){dot(x,y,r,ci);const n=3+(rng()*4|0);for(let i=0;i<n;i++){const a=rng()*6.2832,d=r*(.75+rng()*.55);dot(x+Math.cos(a)*d,y+Math.sin(a)*d,r*(.16+rng()*.28),ci)}}
-function stroke(ax,ay,bx,by,r,ci){const d=Math.hypot(bx-ax,by-ay),n=Math.max(1,Math.ceil(d/6));for(let i=1;i<=n;i++){const t=i/n;dot(ax+(bx-ax)*t,ay+(by-ay)*t,r,ci)}}
-function blast(x,y,ci,rng){dot(x,y,110,ci);for(let i=0;i<34;i++){const a=rng()*6.2832,d=60+rng()*200;dot(x+Math.cos(a)*d,y+Math.sin(a)*d,18+rng()*42,ci)}for(let i=0;i<18;i++){const a=rng()*6.2832;stroke(x,y,x+Math.cos(a)*(180+rng()*120),y+Math.sin(a)*(180+rng()*120),8+rng()*8,ci)}}
+/* stew chunks: [colour, shape] per soup — c cube, r round, l leaf */
+const CHUNKS=[[['#f08a24','c'],['#f1dfae','c'],['#5f9e2f','l'],['#8e2f14','c']],
+ [['#f2a39c','c'],['#f08a24','c'],['#3f6d17','r'],['#f1dfae','c']],
+ [['#4d0820','c'],['#f1dfae','c'],['#5f9e2f','l'],['#fff7ee','r']],
+ [['#ffe04a','r'],['#f1dfae','c'],['#b8452f','c'],['#5f9e2f','l']]];
+function chunk(x,y,s,ci,rng){const k=CHUNKS[ci][rng()*4|0];px.save();px.translate(x,y);px.rotate(rng()*6.283);px.fillStyle=k[0];px.strokeStyle='rgba(40,20,10,.35)';px.lineWidth=1.6;px.beginPath();
+ if(k[1]==='c'){if(px.roundRect)px.roundRect(-s/2,-s/2,s,s*.85,s*.22);else px.rect(-s/2,-s/2,s,s*.85)}else if(k[1]==='r')px.arc(0,0,s*.42,0,6.29);else px.ellipse(0,0,s*.6,s*.24,0,0,6.29);
+ px.fill();px.stroke();if(k[1]!=='l'){px.fillStyle='rgba(255,255,255,.45)';px.fillRect(-s*.3,-s*.38,s*.28,s*.14)}px.restore()}
+function stew(x,y,r,ci,rng,n){px.fillStyle=DARK[ci]+'40';for(let i=0;i<2;i++){const a=rng()*6.283,d=rng()*r*.5;px.beginPath();px.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,r*(.2+rng()*.25),0,6.29);px.fill()}
+ for(let i=0;i<n;i++){const a=rng()*6.283,d=Math.sqrt(rng())*r*.8;chunk(x+Math.cos(a)*d,y+Math.sin(a)*d,8+rng()*8,ci,rng)}
+ px.fillStyle='rgba(255,255,255,.28)';px.beginPath();px.ellipse(x-r*.3,y-r*.35,r*.22,r*.1,-.5,0,6.29);px.fill()}
+function splash(x,y,r,ci,rng){dot(x,y,r,ci);const n=3+(rng()*4|0);for(let i=0;i<n;i++){const a=rng()*6.2832,d=r*(.75+rng()*.55);dot(x+Math.cos(a)*d,y+Math.sin(a)*d,r*(.16+rng()*.28),ci)}stew(x,y,r,ci,rng,Math.max(1,Math.min(10,Math.round(r*r/160))))}
+function stroke(ax,ay,bx,by,r,ci){const d=Math.hypot(bx-ax,by-ay),n=Math.max(1,Math.ceil(d/6));for(let i=1;i<=n;i++){const t=i/n;dot(ax+(bx-ax)*t,ay+(by-ay)*t,r,ci)}
+ if(r>12&&d>0){let m=d*.035;while(m>0){if(Math.random()<m){const ux=(bx-ax)/d,uy=(by-ay)/d,back=r+8+Math.random()*10,side=(Math.random()*2-1)*r*.7;chunk(bx-ux*back-uy*side,by-uy*back+ux*side,8+Math.random()*7,ci,Math.random)}m-=1}}}
+function blast(x,y,ci,rng){dot(x,y,110,ci);for(let i=0;i<34;i++){const a=rng()*6.2832,d=60+rng()*200;dot(x+Math.cos(a)*d,y+Math.sin(a)*d,18+rng()*42,ci)}for(let i=0;i<18;i++){const a=rng()*6.2832;stroke(x,y,x+Math.cos(a)*(180+rng()*120),y+Math.sin(a)*(180+rng()*120),8+rng()*8,ci)}
+ stew(x,y,120,ci,rng,24);for(let i=0;i<30;i++){const a=rng()*6.283,d=80+rng()*190;chunk(x+Math.cos(a)*d,y+Math.sin(a)*d,9+rng()*8,ci,rng)}}
 
 /* ---------- kitchen art (drawn once) ---------- */
 const fc=document.createElement('canvas');fc.width=W*PS;fc.height=H*PS;
@@ -524,7 +537,7 @@ function draw(){const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHe
   ctx.save();ctx.translate(me.x,me.y);ctx.rotate(v.a);ctx.fillStyle=col+'55';ctx.strokeStyle=col;ctx.lineWidth=3;
   ctx.beginPath();ctx.moveTo(r0,-hw(r0));ctx.lineTo(g.range,-hw(g.range));ctx.lineTo(g.range,hw(g.range));ctx.lineTo(r0,hw(r0));ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}}
  for(const d of G.drops){const z=Math.sin(Math.PI*Math.min(1,d.t));ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.arc(d.x,d.y,d.r*.3,0,6.29);ctx.fill();
-  ctx.fillStyle=COLORS[d.ci];ctx.beginPath();ctx.arc(d.x,d.y-z*40,d.r*.32*(1+z*.4),0,6.29);ctx.fill()}
+  const br=d.r*.32*(1+z*.4);ctx.fillStyle=COLORS[d.ci];ctx.beginPath();ctx.arc(d.x,d.y-z*40,br,0,6.29);ctx.fill();if(br>5){ctx.fillStyle=CHUNKS[d.ci][d.seed%4][0];ctx.fillRect(d.x-br*.35,d.y-z*40-br*.3,br*.5,br*.45)}}
  for(const p of G.puffs){const k=p.t/1.1;ctx.fillStyle='rgba(150,185,60,'+(.55*(1-k))+')';ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1+k*1.6),0,6.29);ctx.fill()}
  for(const P of G.players){if(P.dead>0){const[sx,sy]=SPAWNS[P.ci];ctx.fillStyle=COLORS[P.ci]+'66';ctx.beginPath();ctx.arc(sx,sy,40,0,6.29);ctx.fill();continue}chef(P,P===me)}
  for(const e of G.fx){const L=e.big?.9:.6,k=e.t/L;ctx.globalAlpha=1-k;ctx.strokeStyle=COLORS[e.ci];ctx.lineWidth=(e.big?16:8)*(1-k)+2;ctx.beginPath();ctx.arc(e.x,e.y,e.r*(1+k*(e.big?1.6:2.2)),0,6.29);ctx.stroke();
