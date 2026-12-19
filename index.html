@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Soup Fight</title>
-<meta name="claude:search" content="A top-down soup food-fight game for phones. Big dueling chefs waddle around a restaurant kitchen by tilting the phone, tracking soup across the tiles, and sling ladles of chunky stew by dragging toward a rival. Each hit makes a chef fatter and slower until they pop; power-ups like broccoli, beans, chili peppers, garlic, a bottomless pot and ice cubes drop into the middle every 15 seconds. Practice against bot chefs or duel friends online with a kitchen code.">
+<meta name="claude:search" content="A top-down soup food-fight game for phones. Big dueling chefs waddle around a restaurant kitchen by tilting the phone, tracking soup across the tiles, and sling ladles of chunky stew by holding a thumb toward a rival. Each hit makes a chef fatter and slower until the tenth hit pops them; power-ups like broccoli, beans, chili peppers, garlic, a bottomless pot and ice cubes drop into the middle every 15 seconds. Practice against bot chefs or duel friends online with a kitchen code.">
 <meta name="theme-color" content="#d8322a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -114,9 +114,9 @@ label{font-weight:900;display:flex;flex-direction:column;gap:6px}
  <h3>The recipe</h3>
  <ul class="steps">
   <li><b>Waddle</b>Tilt your phone. Your boots track soup everywhere you step.</li>
-  <li><b>Sling</b>Drag toward a rival and let go. Short drag: close splat. Long drag: a thin line far away.</li>
+  <li><b>Sling</b>Hold your thumb toward a rival to keep slinging. Short drag: close splat. Long drag: a thin line far away.</li>
   <li><b>Refill</b>Stand in your own soup to refill your pot (the ring around you) and move faster.</li>
-  <li><b>Pop</b>Every hit makes a chef fatter and slower. Third hit: POP.</li>
+  <li><b>Pop</b>Every hit makes a chef fatter and slower. Tenth hit: POP. Green dots are shields that soak up hits first.</li>
  </ul>
  <h3>Every 15 seconds on the pass</h3>
  <ul class="pus" id="pul"></ul>
@@ -148,13 +148,13 @@ label{font-weight:900;display:flex;flex-direction:column;gap:6px}
 <script>
 {
 const $=i=>document.getElementById(i);
-const W=900,H=1400,CELL=10,GW=W/CELL,GH=H/CELL,DUR=90,PR=38,TR=26,PU_EVERY=15000;
+const W=900,H=1400,CELL=10,GW=W/CELL,GH=H/CELL,DUR=90,PR=38,TR=26,PU_EVERY=15000,POP=10,MAXSH=9,COST=12;
 const COLORS=['#e5482d','#8cc63f','#b5195b','#f2c21b'],DARK=['#9c2a16','#557a1f','#6e0d36','#a07c00'];
 const CNAMES=['Tomato','Pea','Borscht','Chowder'];
 const SPAWNS=[[450,1300],[450,100],[90,700],[810,700]];
 const WALLS=[[390,640,120,120],[140,330,220,40],[540,330,220,40],[140,1030,220,40],[540,1030,220,40],[230,590,40,220],[630,590,40,220],[0,520,70,40],[830,520,70,40],[0,840,70,40],[830,840,70,40]];
 const PUS={
- veg:{n:'Broccoli',d:'Slims you down one size',w:22,get:'Broccoli! Down a size'},
+ veg:{n:'Broccoli',d:'Heals 3 hits, or adds 3 shields',w:22,get:'Broccoli! Feeling lighter'},
  bean:{n:'Beans',d:'Speed boost, with fumes',w:20,get:'Beans! Full gas ahead'},
  chili:{n:'Ghost chili',d:'You pop in a giant splash',w:14,get:'CHILI! KABOOM'},
  garlic:{n:'Garlic',d:'Nothing sticks to you',w:14,get:'Garlic! Untouchable stink'},
@@ -255,10 +255,10 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 function setScreen(id){for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);$('hud').classList.toggle('on',!id||id==='end')}
 
 /* ---------- chefs ---------- */
-function mkP(ci,o){const[sx,sy]=SPAWNS[ci];return Object.assign({ci,x:sx,y:sy,vx:0,vy:0,fat:0,ink:100,dead:0,inv:0,lx:sx,ly:sy,cool:0,seq:0,killer:0,face:sy>H/2?-1.5708:1.5708,wob:0,swing:0,bean:0,garl:0,pot:0,frz:0,ef:0,puffT:0,hits:new Set(),name:'Chef '+CNAMES[ci]},o)}
-const rad=P=>PR*(1+.28*P.fat);
-function shotGeo(p){const q=1-p;return{range:140+p*560,spread:.012+.3*q*q,r:28-p*20,dur:.2+p*.38,len:.12+.6*p,n:7+Math.round(p*9)}}
-function fire(P,a,pw){if(P.dead>0||P.frz>0||P.cool>0)return null;const free=P.pot>0;if(!free&&P.ink<16)return null;if(!free)P.ink-=16;P.cool=free?.18:.28;P.face=a;P.swing=.3;
+function mkP(ci,o){const[sx,sy]=SPAWNS[ci];return Object.assign({ci,x:sx,y:sy,vx:0,vy:0,fat:0,sd:0,ink:100,dead:0,inv:0,lx:sx,ly:sy,cool:0,seq:0,killer:0,face:sy>H/2?-1.5708:1.5708,wob:0,swing:0,bean:0,garl:0,pot:0,frz:0,ef:0,puffT:0,hits:new Set(),name:'Chef '+CNAMES[ci]},o)}
+const rad=P=>PR*(1+.085*Math.min(P.fat,POP));
+function shotGeo(p){const q=1-p;return{range:140+p*560,spread:.014+.32*q*q,r:36-p*22,dur:.2+p*.38,len:.12+.6*p,n:10+Math.round(p*9)}}
+function fire(P,a,pw){if(P.dead>0||P.frz>0||P.cool>0)return null;const free=P.pot>0;if(!free&&P.ink<COST)return null;if(!free)P.ink-=COST;P.cool=free?.16:.3;P.face=a;P.swing=.3;
  const s={i:P.seq++,x:Math.round(P.x),y:Math.round(P.y),a:+a.toFixed(3),p:+pw.toFixed(3)};if(free)s.b=1;launch(P.ci,P.key,s);return s}
 function launch(ci,key,s){const sk=key+':'+s.i,g=shotGeo(s.p),rng=rngOf(hashStr(key)+s.i*7919),N=g.n,gap=g.range*g.len/(N-1),big=s.b?1.6:1;
  for(let k=0;k<N;k++){const f=rng()*2-1,ang=s.a+f*g.spread,dist=g.range*(1-g.len+g.len*k/(N-1))+(rng()-.5)*gap*.5;
@@ -266,11 +266,13 @@ function launch(ci,key,s){const sk=key+':'+s.i,g=shotGeo(s.p),rng=rngOf(hashStr(
   for(let q=1;q<=st;q++){const t=q/st;if(cellAt(s.x+(ex-s.x)*t,s.y+(ey-s.y)*t)===255){const t2=(q-1)/st;ex=s.x+(ex-s.x)*t2;ey=s.y+(ey-s.y)*t2;break}}
   const r=g.r*(.85+rng()*.3)*big,fd=Math.hypot(ex-s.x,ey-s.y)/(g.range||1);
   G.drops.push({ci,sk,sx:s.x,sy:s.y,ex,ey,x:s.x,y:s.y,t:0,dur:Math.max(.08,g.dur*fd),r,seed:(rng()*1e9)|0,seg:s.p>.35?Math.min(gap*1.3,fd*g.range):0})}}
-function hit(P,sk,from){if(P.hits.has(sk))return;P.hits.add(sk);if(P.garl>0){P.wob=.2;return}P.fat++;P.wob=.6;if(P.fat>=3)splatP(P,from);else if(P===G.me)buzz(40)}
+function hit(P,sk,from,amt){if(P.hits.has(sk))return;P.hits.add(sk);if(P.garl>0){P.wob=.2;return}amt=amt||1;
+ while(amt-->0){if(P.sd>0){P.sd--;P.wob=.3}else{P.fat++;P.wob=.6}}
+ if(P.fat>=POP)splatP(P,from);else if(P===G.me)buzz(30)}
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
-function splatP(P,from){P.dead=2.6;P.killer=from;popFx(P.x,P.y,from,rad(P));splash(P.x,P.y,PR*2.4,from,rngOf(hashStr(P.key)+P.seq*31));P.fat=3;P.bean=P.garl=P.pot=P.frz=0;if(P===G.me)buzz([60,40,140])}
+function splatP(P,from){P.dead=2.6;P.killer=from;popFx(P.x,P.y,from,rad(P));splash(P.x,P.y,PR*2.4,from,rngOf(hashStr(P.key)+P.seq*31));P.fat=POP;P.sd=0;P.bean=P.garl=P.pot=P.frz=0;if(P===G.me)buzz([60,40,140])}
 function popFx(x,y,ci,r,big){G.fx.push({x,y,ci,r,t:0,big:!!big})}
-function respawn(P){const[sx,sy]=SPAWNS[P.ci];Object.assign(P,{x:sx,y:sy,vx:0,vy:0,lx:sx,ly:sy,fat:0,ink:100,dead:0,inv:1.5,wob:0});P.hits.clear()}
+function respawn(P){const[sx,sy]=SPAWNS[P.ci];Object.assign(P,{x:sx,y:sy,vx:0,vy:0,lx:sx,ly:sy,fat:0,sd:0,ink:100,dead:0,inv:1.5,wob:0});P.hits.clear()}
 function collide(P){const R=rad(P)*.9;
  if(P.x<R){P.x=R;P.vx=Math.max(0,P.vx)}if(P.x>W-R){P.x=W-R;P.vx=Math.min(0,P.vx)}
  if(P.y<R){P.y=R;P.vy=Math.max(0,P.vy)}if(P.y>H-R){P.y=H-R;P.vy=Math.min(0,P.vy)}
@@ -280,11 +282,11 @@ function trail(P){if(Math.hypot(P.x-P.lx,P.y-P.ly)>3){stroke(P.lx,P.ly,P.x,P.y,T
 function physics(P,ax,ay,dt){const c=cellAt(P.x,P.y),own=c===P.ci+1,foe=c>0&&c!==255&&!own;
  for(const k of['bean','garl','pot','frz'])if(P[k]>0)P[k]=Math.max(0,P[k]-dt);
  if(P.frz>0){ax=ay=0}
- const max=(own?370:foe?200:310)*(1-.22*P.fat)*(P.bean>0?1.6:1),k=Math.min(1,dt*14);
+ const max=(own?370:foe?200:310)*(1-.055*Math.min(P.fat,POP))*(P.bean>0?1.6:1),k=Math.min(1,dt*14);
  P.vx+=(ax*max-P.vx)*k;P.vy+=(ay*max-P.vy)*k;if(P.frz>0){P.vx=P.vy=0}
  P.x+=P.vx*dt;P.y+=P.vy*dt;collide(P);
  if(Math.hypot(P.vx,P.vy)>30&&!(P===G.me&&inp.aim))P.face=Math.atan2(P.vy,P.vx);
- P.ink=Math.min(100,P.ink+(own?38:foe?0:9)*dt);
+ P.ink=Math.min(100,P.ink+(own?30:foe?0:9)*dt);
  P.cool-=dt;if(P.inv>0)P.inv-=dt;trail(P);
  P.ef=(P.bean>0?1:0)|(P.garl>0?2:0)|(P.pot>0?4:0)|(P.frz>0?8:0)}
 
@@ -296,15 +298,15 @@ function spawnPU(n){if(G.puTaken.has(n))return;const r=rngOf(hashStr('pu')+(G.st
 function takePU(P,pu){G.pus.splice(G.pus.indexOf(pu),1);G.puTaken.add(pu.n);applyPU(P,pu.t,pu.n);
  if(P===G.me){toast(PUS[pu.t].get);buzz(30);if(G.mode==='online'){G.myPk.push({n:pu.n,t:pu.t});if(G.myPk.length>6)G.myPk.shift()}}}
 function applyPU(P,t,n){popFx(P.x,P.y,P.ci,rad(P)*.6);
- if(t==='veg'){P.fat=Math.max(0,P.fat-1);P.ink=100;P.wob=.4}
+ if(t==='veg'){const heal=Math.min(3,P.fat);P.fat-=heal;P.sd=Math.min(MAXSH,P.sd+(3-heal));P.ink=100;P.wob=.4}
  else if(t==='bean')P.bean=6;
  else if(t==='garlic')P.garl=7;
  else if(t==='pot'){P.pot=6;P.ink=100}
  else if(t==='ice'){for(const Q of G.players)if(Q!==P&&Q.sim&&!(Q.dead>0)&&!(Q.garl>0))Q.frz=2.5;if(G.mode==='online')G.frzAll=1}
  else if(t==='chili')chiliPop(P,n)}
 function chiliPop(P,n){const x=P.x,y=P.y;blast(x,y,P.ci,rngOf(hashStr(P.key)+n*977));popFx(x,y,P.ci,120,true);
- for(const Q of G.players)if(Q.sim&&Q.ci!==P.ci&&!(Q.dead>0)&&Math.hypot(Q.x-x,Q.y-y)<260)hit(Q,'chili:'+P.key+':'+n,P.ci);
- P.dead=2.6;P.killer=P.ci;P.fat=3;P.bean=P.garl=P.pot=P.frz=0;if(P===G.me){buzz([80,30,200]);if(G.mode==='online')G.myBm={n,x:Math.round(x),y:Math.round(y)}}}
+ for(const Q of G.players)if(Q.sim&&Q.ci!==P.ci&&!(Q.dead>0)&&Math.hypot(Q.x-x,Q.y-y)<260)hit(Q,'chili:'+P.key+':'+n,P.ci,4);
+ P.dead=2.6;P.killer=P.ci;P.fat=POP;P.sd=0;P.bean=P.garl=P.pot=P.frz=0;if(P===G.me){buzz([80,30,200]);if(G.mode==='online')G.myBm={n,x:Math.round(x),y:Math.round(y)}}}
 
 function botThink(B,dt){
  B.tt-=dt;if(B.tt<=0||Math.hypot(B.tx-B.x,B.ty-B.y)<40){B.tt=1.2+Math.random()*1.5;let best=null,bs=-1e9;
@@ -314,7 +316,7 @@ function botThink(B,dt){
  const dx=B.tx-B.x,dy=B.ty-B.y,l=Math.hypot(dx,dy)||1,ax=dx/l,ay=dy/l;
  B.sc=Math.hypot(B.vx,B.vy)<30&&!(B.frz>0)?(B.sc||0)+dt:0;if(B.sc>.8){B.tt=0;B.sc=0}
  B.ft-=dt;if(B.ft<=0){let tgt=null,td=1e9;for(const P of G.players)if(P.ci!==B.ci&&!(P.dead>0)){const d=Math.hypot(P.x-B.x,P.y-B.y);if(d<td){td=d;tgt=P}}
-  if(tgt&&td<650&&(B.ink>30||B.pot>0)){const a=Math.atan2(tgt.y+tgt.vy*.25-B.y,tgt.x+tgt.vx*.25-B.x)+(Math.random()-.5)*.35;fire(B,a,cl((td-140)/560+(Math.random()-.5)*.15,.1,1));B.ft=(B.pot>0?.4:.9)+Math.random()*1.1}
+  if(tgt&&td<650&&(B.ink>COST||B.pot>0)){const a=Math.atan2(tgt.y+tgt.vy*.25-B.y,tgt.x+tgt.vx*.25-B.x)+(Math.random()-.5)*.35;fire(B,a,cl((td-140)/560+(Math.random()-.5)*.15,.1,1));B.ft=(B.pot>0?.2:.35)+Math.random()*.5}
   else if(B.ink>70){fire(B,Math.random()*6.283,Math.random());B.ft=1+Math.random()*1.5}else B.ft=.4}
  return[ax,ay]}
 
@@ -337,7 +339,7 @@ cv.addEventListener('pointerdown',e=>{if(state!=='play'&&state!=='count')return;
  if(!inp.aim)inp.aim=o});
 cv.addEventListener('pointermove',e=>{for(const o of[inp.joy,inp.aim])if(o&&o.id===e.pointerId){o.cx=e.clientX;o.cy=e.clientY}});
 function pEnd(e){if(inp.joy&&inp.joy.id===e.pointerId)inp.joy=null;
- if(inp.aim&&inp.aim.id===e.pointerId){const v=aimVec(inp.aim);inp.aim=null;if(v&&e.type==='pointerup'&&state==='play'&&G&&G.me){const s=fire(G.me,v.a,v.p);if(s&&G.mode==='online'){G.mySh.push(s);if(G.mySh.length>5)G.mySh.shift()}}}}
+ if(inp.aim&&inp.aim.id===e.pointerId)inp.aim=null}
 cv.addEventListener('pointerup',pEnd);cv.addEventListener('pointercancel',pEnd);
 $('ctl').onclick=()=>{askGyro();if(gyroAvail()){forcePad=!forcePad;if(!forcePad)calibrate()}else{toast(inClaude?'Tilt needs the game on its own web page':'No tilt sensor reading yet');}updCtl()};
 $('cal').onclick=()=>{calibrate();toast('Level reset')};
@@ -447,13 +449,13 @@ function syncRemote(){if(!room)return;const now=performance.now();
   if(typeof pr.nm==='string')P.name=pr.nm.slice(0,14);
   if(pr.m!==G.st)continue;
   P.tx=num(pr.x,0,W,P.tx);P.ty=num(pr.y,0,H,P.ty);P.tvx=num(pr.vx,-900,900,0);P.tvy=num(pr.vy,-900,900,0);P.tt=now;
-  P.ink=num(pr.ink,0,100,100);const nf=num(pr.f,0,3,0)|0;if(nf>P.fat)P.wob=.6;P.fat=nf;if(Number.isFinite(pr.fa))P.face=pr.fa;P.ef=num(pr.ef,0,15,0)|0;
+  P.ink=num(pr.ink,0,100,100);const nf=num(pr.f,0,POP,0)|0;if(nf>P.fat)P.wob=.6;P.fat=nf;P.sd=num(pr.sd,0,MAXSH,0)|0;if(Number.isFinite(pr.fa))P.face=pr.fa;P.ef=num(pr.ef,0,15,0)|0;
   if(Array.isArray(pr.pk))for(const k of pr.pk){if(!k||!Number.isFinite(k.n)||!PUS[k.t])continue;const id=P.key+':'+k.n;if(G.seenPk.has(id))continue;G.seenPk.add(id);
    G.puTaken.add(k.n);const i=G.pus.findIndex(u=>u.n===k.n);if(i>=0)G.pus.splice(i,1);popFx(P.x,P.y,P.ci,rad(P)*.6);
    if(k.t==='ice'&&G.me&&!(G.me.dead>0)&&!(G.me.garl>0)){G.me.frz=2.5;toast(P.name+' froze you solid!')}}
   if(pr.bm&&Number.isFinite(pr.bm.n)&&G.seenBm.get(P.key)!==pr.bm.n){G.seenBm.set(P.key,pr.bm.n);const bx=num(pr.bm.x,0,W,P.x),by=num(pr.bm.y,0,H,P.y);
    blast(bx,by,P.ci,rngOf(hashStr(P.key)+pr.bm.n*977));popFx(bx,by,P.ci,120,true);
-   if(G.me&&!(G.me.dead>0)&&Math.hypot(G.me.x-bx,G.me.y-by)<260)hit(G.me,'chili:'+P.key+':'+pr.bm.n,P.ci)}
+   if(G.me&&!(G.me.dead>0)&&Math.hypot(G.me.x-bx,G.me.y-by)<260)hit(G.me,'chili:'+P.key+':'+pr.bm.n,P.ci,4)}
   const nowDead=Number.isFinite(pr.dd)&&pr.dd>0;
   if(nowDead&&!(P.dead>0)){const k=(pr.dd|0)-1;if(k>=0&&k<4&&k!==P.ci){popFx(P.x,P.y,k,rad(P));splash(P.x,P.y,PR*2.4,k,rngOf(hashStr(P.key)+(P.seq++)*31))}P.dead=1}
   if(!nowDead&&P.dead>0){P.dead=0;P.x=P.lx=P.tx;P.y=P.ly=P.ty}
@@ -467,7 +469,7 @@ function gameTick(dt){const t=Date.now();
  if(G.mode==='online')syncRemote();
  const cd=$('cd');
  if(state==='count'){if(useGyro())calibrate();const n=Math.ceil((G.st-t)/1000);
-  cd.textContent=String(Math.max(1,n));const sm=document.createElement('small');sm.textContent=useGyro()?'Hold your phone however feels comfy: that is "level". Drag toward a rival and let go to sling soup.':'Left thumb: drag to waddle. Right side: drag toward a rival and let go to sling soup.';cd.appendChild(sm);
+  cd.textContent=String(Math.max(1,n));const sm=document.createElement('small');sm.textContent=useGyro()?'Hold your phone however feels comfy: that is "level". Hold your thumb toward a rival to keep slinging soup.':'Left thumb: drag to waddle. Right side: hold toward a rival to keep slinging soup.';cd.appendChild(sm);
   if(t>=G.st){state='play';G.go=t}}
  if(state==='play'){
   if(G.me&&G.me.dead>0){cd.textContent='';const sm=document.createElement('small');sm.textContent=G.me.killer===G.me.ci?'Too spicy! Back in a moment…':'POP! You got souped. Back in a moment…';cd.appendChild(sm)}
@@ -475,6 +477,7 @@ function gameTick(dt){const t=Date.now();
   else cd.textContent=t-G.go<800?'SERVE!':'';
   while(G.puNext<=Math.floor(DUR*1000/PU_EVERY)-1&&t>=G.st+PU_EVERY*G.puNext)spawnPU(G.puNext++);
   const mv=moveVec();
+  if(G.me&&inp.aim&&!(G.me.dead>0)){const v=aimVec(inp.aim);if(v){G.me.face=v.a;if(G.me.cool<=0){const s=fire(G.me,v.a,v.p);if(s&&G.mode==='online'){G.mySh.push(s);if(G.mySh.length>5)G.mySh.shift()}}}}
   for(const P of G.players){if(!P.sim)continue;if(P.dead>0){P.dead-=dt;if(P.dead<=0)respawn(P);continue}const a=P.bot?botThink(P,dt):mv;physics(P,a[0],a[1],dt);
    for(const pu of G.pus)if(Math.hypot(pu.x-P.x,pu.y-P.y)<rad(P)+26){takePU(P,pu);break}}
   const now=performance.now();
@@ -487,7 +490,7 @@ function gameTick(dt){const t=Date.now();
  for(const P of G.players){P.wob=Math.max(0,P.wob-dt);P.swing=Math.max(0,P.swing-dt)}
  for(let i=G.fx.length-1;i>=0;i--){G.fx[i].t+=dt;if(G.fx[i].t>(G.fx[i].big?.9:.6))G.fx.splice(i,1)}
  for(let i=G.puffs.length-1;i>=0;i--){const p=G.puffs[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.95;p.vy*=.95;if(p.t>1.1)G.puffs.splice(i,1)}
- if(G.mode==='online'&&G.me&&room){G.pt-=dt;if(G.pt<=0){G.pt=.05;const m=G.me,o={m:G.st,x:Math.round(m.x),y:Math.round(m.y),vx:Math.round(m.vx),vy:Math.round(m.vy),f:m.fat,fa:+m.face.toFixed(2),ink:Math.round(m.ink),dd:m.dead>0?m.killer+1:0,ef:m.ef,sh:G.mySh,pk:G.myPk};if(G.myBm)o.bm=G.myBm;room.presence(o).catch(()=>{})}}
+ if(G.mode==='online'&&G.me&&room){G.pt-=dt;if(G.pt<=0){G.pt=.05;const m=G.me,o={m:G.st,x:Math.round(m.x),y:Math.round(m.y),vx:Math.round(m.vx),vy:Math.round(m.vy),f:m.fat,sd:m.sd,fa:+m.face.toFixed(2),ink:Math.round(m.ink),dd:m.dead>0?m.killer+1:0,ef:m.ef,sh:G.mySh,pk:G.myPk};if(G.myBm)o.bm=G.myBm;room.presence(o).catch(()=>{})}}
  G.ht-=dt;if(G.ht<=0){G.ht=.3;const c=tally(G.players.length);c.forEach((v,i)=>{if(G.bar[i])G.bar[i].style.width=(v*100).toFixed(1)+'%'});
   const rem=Math.max(0,Math.ceil((G.end-Math.max(t,G.st))/1000));$('clock').textContent=Math.floor(rem/60)+':'+String(rem%60).padStart(2,'0');updCtl()}}
 
@@ -513,8 +516,9 @@ function chef(P,isMe){const c=COLORS[P.ci],dk=DARK[P.ci],R=rad(P)*(1+Math.sin(P.
  ctx.beginPath();ctx.arc(hc[0],hc[1],hr*.4,0,6.29);ctx.fill();
  ctx.globalAlpha=1;
  if(ef&8){ctx.fillStyle='rgba(170,220,255,.55)';rr(ctx,x-R-10,y-R-10,R*2+20,R*2+20,14);ctx.fill();ctx.strokeStyle='#2a6f9c';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-R,y-R+14);ctx.lineTo(x-R,y-R);ctx.lineTo(x-R+14,y-R);ctx.stroke()}
- for(let i=0;i<3;i++){ctx.fillStyle=i<P.fat?'#1d1512':'rgba(255,255,255,.9)';ctx.strokeStyle='#1d1512';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x-14+i*14,y+R+15,5,0,6.29);ctx.fill();ctx.stroke()}
- if(isMe){ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.arc(x,y,R+10,0,6.29);ctx.stroke();ctx.strokeStyle=ef&4?'#f2c21b':P.ink<16?'#ff3b30':c;ctx.beginPath();ctx.arc(x,y,R+10,-1.5708,-1.5708+6.2832*(ef&4?1:P.ink/100));ctx.stroke()}
+ ctx.strokeStyle='#1d1512';ctx.lineWidth=1.8;for(let i=0;i<POP;i++){ctx.fillStyle=i<P.fat?'#1d1512':'rgba(255,255,255,.92)';ctx.beginPath();ctx.arc(x-40.5+i*9,y+R+14,3.8,0,6.29);ctx.fill();ctx.stroke()}
+ for(let i=0;i<P.sd;i++){ctx.fillStyle='#7fd34e';ctx.beginPath();ctx.arc(x-(P.sd-1)*4.5+i*9,y+R+25,3.8,0,6.29);ctx.fill();ctx.stroke()}
+ if(isMe){ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.arc(x,y,R+10,0,6.29);ctx.stroke();ctx.strokeStyle=ef&4?'#f2c21b':P.ink<COST?'#ff3b30':c;ctx.beginPath();ctx.arc(x,y,R+10,-1.5708,-1.5708+6.2832*(ef&4?1:P.ink/100));ctx.stroke()}
  else{ctx.font='900 22px Nunito,sans-serif';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='rgba(29,21,18,.8)';ctx.strokeText(P.name,x,y-R-16);ctx.fillStyle='#fff';ctx.fillText(P.name,x,y-R-16)}}
 function draw(){const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight;
  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
@@ -531,7 +535,7 @@ function draw(){const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHe
   ctx.fillStyle='#fff7e6';ctx.strokeStyle='#1d1512';ctx.lineWidth=3;ctx.beginPath();ctx.arc(pu.x,pu.y+bob,32*sc,0,6.29);ctx.fill();ctx.stroke();
   drawPU(ctx,pu.t,pu.x,pu.y+bob,24*sc)}
  const me=G.me;
- if(me&&inp.aim&&!(me.dead>0)){const v=aimVec(inp.aim);if(v){const g=shotGeo(v.p),col=(me.ink<16&&!(me.pot>0))?'#888888':COLORS[me.ci];
+ if(me&&inp.aim&&!(me.dead>0)){const v=aimVec(inp.aim);if(v){const g=shotGeo(v.p),col=(me.ink<COST&&!(me.pot>0))?'#888888':COLORS[me.ci];
   const ca=Math.cos(v.a),sa=Math.sin(v.a),r0=g.range*(1-g.len),big=me.pot>0?1.6:1,hw=d=>Math.max(g.r*.8*big,d*Math.tan(g.spread)+g.r*.8*big);
   ctx.strokeStyle=col;ctx.lineWidth=3;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(me.x,me.y);ctx.lineTo(me.x+ca*r0,me.y+sa*r0);ctx.stroke();ctx.setLineDash([]);
   ctx.save();ctx.translate(me.x,me.y);ctx.rotate(v.a);ctx.fillStyle=col+'55';ctx.strokeStyle=col;ctx.lineWidth=3;
