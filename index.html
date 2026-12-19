@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Soup Fight</title>
-<meta name="claude:search" content="A top-down soup food-fight game for phones. Big dueling chefs waddle around a restaurant kitchen by tilting the phone, tracking soup across the tiles, and sling ladles of chunky stew by touching and holding where the stew should land. Each hit makes a chef fatter and slower until the tenth hit pops them; power-ups like broccoli, beans, chili peppers, garlic, a bottomless pot and ice cubes drop into the middle every 15 seconds. Practice against bot chefs or duel friends online with a kitchen code.">
+<meta name="claude:search" content="A top-down soup food-fight game for phones. Big dueling chefs waddle around a restaurant kitchen by tilting the phone, tracking soup across the tiles, and sling ladles of chunky stew by touching and holding toward a rival. Each hit makes a chef fatter and slower until the tenth hit pops them; power-ups like broccoli, beans, chili peppers, garlic, a bottomless pot and ice cubes drop into the middle every 15 seconds. Practice against bot chefs or duel friends online with a kitchen code.">
 <meta name="theme-color" content="#d8322a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -245,7 +245,7 @@ label{font-weight:900;display:flex;flex-direction:column;gap:6px}
  <h3>The recipe</h3>
  <ul class="steps">
   <li><b>Waddle</b>Tilt your phone. Your boots track soup everywhere you step.</li>
-  <li><b>Sling</b>Touch and hold the spot you want sauced: your chef keeps slinging there and follows your finger. Close: big splat. Far: a thin line.</li>
+  <li><b>Sling</b>Touch and hold toward a rival: your chef keeps slinging ladlefuls that land a step and a half ahead, about one chef wide.</li>
   <li><b>Refill</b>Stand in your own soup to refill your pot (the ring around you) and move faster.</li>
   <li><b>Pop</b>Every hit makes a chef fatter and slower. Tenth hit: POP. Green dots are shields that soak up hits first.</li>
  </ul>
@@ -280,7 +280,7 @@ label{font-weight:900;display:flex;flex-direction:column;gap:6px}
 <script>
 {
 const $=i=>document.getElementById(i);
-const W=900,H=1400,CELL=10,GW=W/CELL,GH=H/CELL,DUR=90,PR=38,TR=26,PU_EVERY=15000,POP=10,MAXSH=9,COST=12,VERSION='7';
+const W=900,H=1400,CELL=10,GW=W/CELL,GH=H/CELL,DUR=90,PR=38,TR=26,PU_EVERY=15000,POP=10,MAXSH=9,COST=12,VERSION='8',FIXED_THROW=true,THROW_D=PR*3,THROW_W=PR*2.4;
 const COLORS=['#e5482d','#8cc63f','#b5195b','#f2c21b'],DARK=['#9c2a16','#557a1f','#6e0d36','#a07c00'];
 const CNAMES=['Tomato','Pea','Borscht','Chowder'];
 const SPAWNS=[[450,1300],[450,100],[90,700],[810,700]];
@@ -392,12 +392,18 @@ const rad=P=>PR*(1+.085*Math.min(P.fat,POP));
 function shotGeo(p){const q=1-p;return{range:140+p*560,spread:.014+.32*q*q,r:36-p*22,dur:.2+p*.38,len:.12+.6*p,n:10+Math.round(p*9)}}
 function fire(P,a,pw){if(P.dead>0||P.frz>0||P.cool>0)return null;const free=P.pot>0;if(!free&&P.ink<COST)return null;if(!free)P.ink-=COST;P.cool=free?.16:.3;P.face=a;P.swing=.3;
  const s={i:P.seq++,x:Math.round(P.x),y:Math.round(P.y),a:+a.toFixed(3),p:+pw.toFixed(3)};if(free)s.b=1;launch(P.ci,P.key,s);return s}
-function launch(ci,key,s){const sk=key+':'+s.i,g=shotGeo(s.p),rng=rngOf(hashStr(key)+s.i*7919),N=g.n,gap=g.range*g.len/(N-1),big=s.b?1.6:1;
+function launch(ci,key,s){if(FIXED_THROW)return launchFixed(ci,key,s);const sk=key+':'+s.i,g=shotGeo(s.p),rng=rngOf(hashStr(key)+s.i*7919),N=g.n,gap=g.range*g.len/(N-1),big=s.b?1.6:1;
  for(let k=0;k<N;k++){const f=rng()*2-1,ang=s.a+f*g.spread,dist=g.range*(1-g.len+g.len*k/(N-1))+(rng()-.5)*gap*.5;
   let ex=s.x+Math.cos(ang)*dist,ey=s.y+Math.sin(ang)*dist;const st=Math.max(1,Math.ceil(dist/8));
   for(let q=1;q<=st;q++){const t=q/st;if(cellAt(s.x+(ex-s.x)*t,s.y+(ey-s.y)*t)===255){const t2=(q-1)/st;ex=s.x+(ex-s.x)*t2;ey=s.y+(ey-s.y)*t2;break}}
   const r=g.r*(.85+rng()*.3)*big,fd=Math.hypot(ex-s.x,ey-s.y)/(g.range||1);
   G.drops.push({ci,sk,sx:s.x,sy:s.y,ex,ey,x:s.x,y:s.y,t:0,dur:Math.max(.08,g.dur*fd),r,seed:(rng()*1e9)|0,seg:s.p>.35?Math.min(gap*1.3,fd*g.range):0})}}
+/* every ladleful lands the same: centred 1.5 chef-lengths ahead, one chef wide */
+function launchFixed(ci,key,s){const sk=key+':'+s.i,rng=rngOf(hashStr(key)+s.i*7919),big=s.b?1.4:1,ca=Math.cos(s.a),sa=Math.sin(s.a),cx=s.x+ca*THROW_D,cy=s.y+sa*THROW_D,half=THROW_W/2*big,N=12;
+ for(let k=0;k<N;k++){const a=rng()*6.2832,d=Math.sqrt(rng())*(half-14*big);let ex=cx+Math.cos(a)*d,ey=cy+Math.sin(a)*d;
+  const dist=Math.hypot(ex-s.x,ey-s.y),st=Math.max(1,Math.ceil(dist/8));
+  for(let q=1;q<=st;q++){const t=q/st;if(cellAt(s.x+(ex-s.x)*t,s.y+(ey-s.y)*t)===255){const t2=(q-1)/st;ex=s.x+(ex-s.x)*t2;ey=s.y+(ey-s.y)*t2;break}}
+  G.drops.push({ci,sk,sx:s.x,sy:s.y,ex,ey,x:s.x,y:s.y,t:0,dur:.22+rng()*.06,r:(15+rng()*7)*big,seed:(rng()*1e9)|0,seg:0})}}
 function hit(P,sk,from,amt){if(P.hits.has(sk))return;P.hits.add(sk);if(P.garl>0){P.wob=.2;return}amt=amt||1;
  while(amt-->0){if(P.sd>0){P.sd--;P.wob=.3}else{P.fat++;P.wob=.6}}
  if(P.fat>=POP)splatP(P,from);else if(P===G.me)buzz(30)}
@@ -448,7 +454,8 @@ function botThink(B,dt){
  const dx=B.tx-B.x,dy=B.ty-B.y,l=Math.hypot(dx,dy)||1,ax=dx/l,ay=dy/l;
  B.sc=Math.hypot(B.vx,B.vy)<30&&!(B.frz>0)?(B.sc||0)+dt:0;if(B.sc>.8){B.tt=0;B.sc=0}
  B.ft-=dt;if(B.ft<=0){let tgt=null,td=1e9;for(const P of G.players)if(P.ci!==B.ci&&!(P.dead>0)){const d=Math.hypot(P.x-B.x,P.y-B.y);if(d<td){td=d;tgt=P}}
-  if(tgt&&td<650&&(B.ink>COST||B.pot>0)){const a=Math.atan2(tgt.y+tgt.vy*.25-B.y,tgt.x+tgt.vx*.25-B.x)+(Math.random()-.5)*.35;fire(B,a,cl((td-140)/560+(Math.random()-.5)*.15,.1,1));B.ft=(B.pot>0?.2:.35)+Math.random()*.5}
+  if(tgt&&td<420){B.tx=tgt.x;B.ty=tgt.y;B.tt=.6}
+  if(tgt&&td<THROW_D+THROW_W*.6&&(B.ink>COST||B.pot>0)){const a=Math.atan2(tgt.y+tgt.vy*.25-B.y,tgt.x+tgt.vx*.25-B.x)+(Math.random()-.5)*.35;fire(B,a,cl((td-140)/560+(Math.random()-.5)*.15,.1,1));B.ft=(B.pot>0?.2:.35)+Math.random()*.5}
   else if(B.ink>70){fire(B,Math.random()*6.283,Math.random());B.ft=1+Math.random()*1.5}else B.ft=.4}
  return[ax,ay]}
 
@@ -611,7 +618,7 @@ function gameTick(dt){const t=Date.now();
  if(G.mode==='online')syncRemote();
  const cd=$('cd');
  if(state==='count'){if(useGyro())calibrate();const n=Math.ceil((G.st-t)/1000);
-  cd.textContent=String(Math.max(1,n));const sm=document.createElement('small');sm.textContent=useGyro()?'Hold your phone however feels comfy: that is "level". Touch and hold where you want the stew to land.':'Left thumb: drag to waddle. Elsewhere: touch and hold where you want the stew to land.';cd.appendChild(sm);
+  cd.textContent=String(Math.max(1,n));const sm=document.createElement('small');sm.textContent=useGyro()?'Hold your phone however feels comfy: that is "level". Touch and hold toward a rival to keep slinging stew.':'Left thumb: drag to waddle. Elsewhere: touch and hold toward a rival to keep slinging stew.';cd.appendChild(sm);
   if(t>=G.st){state='play';G.go=t}}
  if(state==='play'){
   if(G.me&&G.me.dead>0){cd.textContent='';const sm=document.createElement('small');sm.textContent=G.me.killer===G.me.ci?'Too spicy! Back in a moment…':'POP! You got souped. Back in a moment…';cd.appendChild(sm)}
@@ -677,12 +684,10 @@ function draw(){const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHe
   ctx.fillStyle='#fff7e6';ctx.strokeStyle='#1d1512';ctx.lineWidth=3;ctx.beginPath();ctx.arc(pu.x,pu.y+bob,32*sc,0,6.29);ctx.fill();ctx.stroke();
   drawPU(ctx,pu.t,pu.x,pu.y+bob,24*sc)}
  const me=G.me;
- if(me&&inp.aim&&!(me.dead>0)){const v=aimVec(inp.aim);if(v){const g=shotGeo(v.p),col=(me.ink<COST&&!(me.pot>0))?'#888888':COLORS[me.ci];
-  const ca=Math.cos(v.a),sa=Math.sin(v.a),r0=g.range*(1-g.len),big=me.pot>0?1.6:1,hw=d=>Math.max(g.r*.8*big,d*Math.tan(g.spread)+g.r*.8*big);
-  ctx.strokeStyle=col;ctx.lineWidth=3;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(me.x,me.y);ctx.lineTo(me.x+ca*r0,me.y+sa*r0);ctx.stroke();ctx.setLineDash([]);
-  ctx.save();ctx.translate(me.x,me.y);ctx.rotate(v.a);ctx.fillStyle=col+'55';ctx.strokeStyle=col;ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(r0,-hw(r0));ctx.lineTo(g.range,-hw(g.range));ctx.lineTo(g.range,hw(g.range));ctx.lineTo(r0,hw(r0));ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
-  ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(v.tx,v.ty,22,0,6.29);ctx.moveTo(v.tx-32,v.ty);ctx.lineTo(v.tx-12,v.ty);ctx.moveTo(v.tx+12,v.ty);ctx.lineTo(v.tx+32,v.ty);ctx.moveTo(v.tx,v.ty-32);ctx.lineTo(v.tx,v.ty-12);ctx.moveTo(v.tx,v.ty+12);ctx.lineTo(v.tx,v.ty+32);ctx.stroke();ctx.strokeStyle='#1d1512';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(v.tx,v.ty,24,0,6.29);ctx.stroke()}}
+ if(me&&inp.aim&&!(me.dead>0)){const v=aimVec(inp.aim);if(v){const col=(me.ink<COST&&!(me.pot>0))?'#888888':COLORS[me.ci],ca=Math.cos(v.a),sa=Math.sin(v.a),big=me.pot>0?1.4:1,cx=me.x+ca*THROW_D,cy=me.y+sa*THROW_D,hr=THROW_W/2*big;
+  ctx.strokeStyle=col;ctx.lineWidth=3;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(me.x+ca*rad(me),me.y+sa*rad(me));ctx.lineTo(cx-ca*hr,cy-sa*hr);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=col+'55';ctx.beginPath();ctx.arc(cx,cy,hr,0,6.29);ctx.fill();ctx.lineWidth=3;ctx.stroke();
+  ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx-10,cy);ctx.lineTo(cx+10,cy);ctx.moveTo(cx,cy-10);ctx.lineTo(cx,cy+10);ctx.stroke()}}
  for(const d of G.drops){const z=Math.sin(Math.PI*Math.min(1,d.t));ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.arc(d.x,d.y,d.r*.3,0,6.29);ctx.fill();
   const br=d.r*.32*(1+z*.4);ctx.fillStyle=COLORS[d.ci];ctx.beginPath();ctx.arc(d.x,d.y-z*40,br,0,6.29);ctx.fill();if(br>5){ctx.fillStyle=CHUNKS[d.ci][d.seed%4][0];ctx.fillRect(d.x-br*.35,d.y-z*40-br*.3,br*.5,br*.45)}}
  for(const p of G.puffs){const k=p.t/1.1;ctx.fillStyle='rgba(150,185,60,'+(.55*(1-k))+')';ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1+k*1.6),0,6.29);ctx.fill()}
