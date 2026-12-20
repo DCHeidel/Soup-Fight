@@ -183,7 +183,7 @@ label{font-weight:900;display:flex;flex-direction:column;gap:6px}
 <script>
 {
 const $=i=>document.getElementById(i);
-const W=1800,H=2800,CELL=10,GW=W/CELL,GH=H/CELL,DUR=90,PR=38,TR=26,PU_EVERY=15000,POP=10,MAXSH=9,COST=12,VERSION='14',RAT_GAP=10000,VIEW_W=950,VIEW_H=1000,JUMP=.6,STATION_CD=12000,WS=.6,FIXED_THROW=true,THROW_D=PR*6,THROW_W=PR*2.4;
+const W=1800,H=2800,CELL=10,GW=W/CELL,GH=H/CELL,DUR=90,PR=38,TR=26,PU_EVERY=15000,POP=10,MAXSH=9,COST=12,VERSION='15',RAT_GAP=10000,VIEW_W=950,VIEW_H=1000,JUMP=.6,STATION_CD=12000,WS=.6,FIXED_THROW=true,THROW_D=PR*6,THROW_W=PR*2.4;
 const COLORS=['#e5482d','#8cc63f','#b5195b','#f2c21b'],DARK=['#9c2a16','#557a1f','#6e0d36','#a07c00'];
 const CNAMES=['Tomato','Pea','Borscht','Chowder'];
 const SPAWNS=[[900,2650],[900,150],[150,1400],[1650,1400]];
@@ -419,6 +419,9 @@ function physics(P,ax,ay,dt){const c=cellAt(P.x,P.y),own=c===P.ci+1,foe=c>0&&c!=
  P.ef=(P.bean>0?1:0)|(P.garl>0?2:0)|(P.helm>0?4:0)|(P.frz>0?8:0)}
 
 /* ---------- kitchen rats: one at a time, 10 s apart, first at 10 s ---------- */
+/* the rat licks the floor clean as it runs: paint and score are both erased */
+function ratEat(ax,ay,bx,by){const r=21,d=Math.hypot(bx-ax,by-ay),n=Math.max(1,Math.ceil(d/6));px.save();px.globalCompositeOperation='destination-out';px.fillStyle='#000';
+ for(let i=1;i<=n;i++){const t=i/n,x=ax+(bx-ax)*t,y=ay+(by-ay)*t;if(x<-r||y<-r||x>W+r||y>H+r)continue;px.beginPath();px.arc(x,y,r,0,6.2832);px.fill();mark(x,y,r,0)}px.restore()}
 function spawnRat(){const r=Math.random,e=r()*4|0,m=60;let x,y,ex,ey;
  if(e===0){x=r()*W;y=-m;ex=r()*W;ey=H+m}else if(e===1){x=r()*W;y=H+m;ex=r()*W;ey=-m}else if(e===2){x=-m;y=r()*H;ex=W+m;ey=r()*H}else{x=W+m;y=r()*H;ex=-m;ey=r()*H}
  G.rat={n:(G.ratN=(G.ratN||0)+1),x,y,ex,ey,h:Math.atan2(ey-y,ex-x),t:0,zt:.3,zz:1,sp:330,step:0}}
@@ -429,7 +432,7 @@ function ratTick(dt){const now=Date.now();
  if(R.t<22)for(const P of G.players){if(P.dead>0)continue;const ax=R.x-P.x,ay=R.y-P.y,d=Math.hypot(ax,ay);if(d<320){const w=(320-d)/320*2.6;hx+=ax/d*w;hy+=ay/d*w;panic=Math.max(panic,(320-d)/320)}}
  if(panic>0&&R.t<22){const ex=R.x+hx*500,ey=R.y+hy*500;R.ex=cl(ex,-80,W+80);R.ey=cl(ey,-80,H+80);if(R.ex>0&&R.ex<W&&R.ey>0&&R.ey<H){/* keep heading for an edge */const toE=[[-80,R.y],[W+80,R.y],[R.x,-80],[R.x,H+80]].sort((a,b)=>Math.hypot(a[0]-ex,a[1]-ey)-Math.hypot(b[0]-ex,b[1]-ey))[0];R.ex=toE[0];R.ey=toE[1]}}
  const want=Math.atan2(hy,hx);let dh=((want-R.h+Math.PI*3)%(Math.PI*2))-Math.PI;R.h+=cl(dh,-11*dt,11*dt);
- const sp=R.sp+panic*240;R.x+=Math.cos(R.h)*sp*dt;R.y+=Math.sin(R.h)*sp*dt;R.step+=sp*dt;
+ const sp=R.sp+panic*240;const ox=R.x,oy=R.y;R.x+=Math.cos(R.h)*sp*dt;R.y+=Math.sin(R.h)*sp*dt;R.step+=sp*dt;ratEat(ox,oy,R.x,R.y);
  const out=R.x<-70||R.x>W+70||R.y<-70||R.y>H+70;if((out&&R.t>1.2)||R.t>34){G.rat=null;G.ratNext=now+RAT_GAP}}
 function ratFromHost(){const ps=viewers();if(!ps.length||ps[0].sameTab)return false;const r=ps[0].presence.rt;
  if(!r||!Number.isFinite(r.n)||!Number.isFinite(r.x)||!Number.isFinite(r.y)){G.rat=null;return true}
@@ -663,7 +666,7 @@ function gameTick(dt){const t=Date.now();
    for(const P of G.players){if(!P.sim||P.ci===d.ci||P.dead>0||P.inv>0||P.hits.has(d.sk))continue;if(Math.hypot(P.x-d.x,P.y-d.y)<rad(P)+6)hit(P,d.sk,d.ci)}
    if(d.t>=1){const L=Math.hypot(d.ex-d.sx,d.ey-d.sy)||1;if(d.seg)stroke(d.ex,d.ey,d.ex-(d.ex-d.sx)/L*d.seg,d.ey-(d.ey-d.sy)/L*d.seg,d.r*.75,d.ci);splash(d.ex,d.ey,d.r,d.ci,rngOf(d.seed));G.drops.splice(i,1)}}
   for(const P of G.players){if(P.dead>0||!(P.ef&1))continue;P.puffT-=dt;if(P.puffT<=0&&G.puffs.length<140){P.puffT=.06;const a=P.face+Math.PI+(Math.random()-.5)*.8,R=rad(P);G.puffs.push({x:P.x+Math.cos(a)*R,y:P.y+Math.sin(a)*R,vx:Math.cos(a)*40,vy:Math.sin(a)*40,t:0,r:10+Math.random()*10})}}
-  if(G.mode==='solo'||amHost()||!room)ratTick(dt);else if(ratFromHost()&&G.rat&&G.rat.tx!=null){const R=G.rat,f=Math.min(1,dt*12),ox=R.x,oy=R.y;R.x+=(R.tx-R.x)*f;R.y+=(R.ty-R.y)*f;R.step+=Math.hypot(R.x-ox,R.y-oy)}
+  if(G.mode==='solo'||amHost()||!room)ratTick(dt);else if(ratFromHost()&&G.rat&&G.rat.tx!=null){const R=G.rat,f=Math.min(1,dt*12),ox=R.x,oy=R.y;R.x+=(R.tx-R.x)*f;R.y+=(R.ty-R.y)*f;R.step+=Math.hypot(R.x-ox,R.y-oy);ratEat(ox,oy,R.x,R.y)}
   if(t>=G.end){cd.textContent='';endGame()}}
  for(const P of G.players){P.wob=Math.max(0,P.wob-dt);P.swing=Math.max(0,P.swing-dt)}
  for(let i=G.fx.length-1;i>=0;i--){G.fx[i].t+=dt;if(G.fx[i].t>(G.fx[i].big?.9:.6))G.fx.splice(i,1)}
