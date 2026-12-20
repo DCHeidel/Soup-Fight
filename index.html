@@ -183,7 +183,7 @@ label{font-weight:900;display:flex;flex-direction:column;gap:6px}
 <script>
 {
 const $=i=>document.getElementById(i);
-const W=1800,H=2800,CELL=10,GW=W/CELL,GH=H/CELL,DUR=90,PR=38,TR=26,PU_EVERY=15000,POP=10,MAXSH=9,COST=12,VERSION='13',VIEW_W=950,VIEW_H=1000,JUMP=.6,STATION_CD=12000,WS=.6,FIXED_THROW=true,THROW_D=PR*6,THROW_W=PR*2.4;
+const W=1800,H=2800,CELL=10,GW=W/CELL,GH=H/CELL,DUR=90,PR=38,TR=26,PU_EVERY=15000,POP=10,MAXSH=9,COST=12,VERSION='14',RAT_GAP=10000,VIEW_W=950,VIEW_H=1000,JUMP=.6,STATION_CD=12000,WS=.6,FIXED_THROW=true,THROW_D=PR*6,THROW_W=PR*2.4;
 const COLORS=['#e5482d','#8cc63f','#b5195b','#f2c21b'],DARK=['#9c2a16','#557a1f','#6e0d36','#a07c00'];
 const CNAMES=['Tomato','Pea','Borscht','Chowder'];
 const SPAWNS=[[900,2650],[900,150],[150,1400],[1650,1400]];
@@ -418,6 +418,34 @@ function physics(P,ax,ay,dt){const c=cellAt(P.x,P.y),own=c===P.ci+1,foe=c>0&&c!=
  P.cool-=dt;if(P.inv>0)P.inv-=dt;if(P.jt>0){P.lx=P.x;P.ly=P.y}else trail(P);
  P.ef=(P.bean>0?1:0)|(P.garl>0?2:0)|(P.helm>0?4:0)|(P.frz>0?8:0)}
 
+/* ---------- kitchen rats: one at a time, 10 s apart, first at 10 s ---------- */
+function spawnRat(){const r=Math.random,e=r()*4|0,m=60;let x,y,ex,ey;
+ if(e===0){x=r()*W;y=-m;ex=r()*W;ey=H+m}else if(e===1){x=r()*W;y=H+m;ex=r()*W;ey=-m}else if(e===2){x=-m;y=r()*H;ex=W+m;ey=r()*H}else{x=W+m;y=r()*H;ex=-m;ey=r()*H}
+ G.rat={n:(G.ratN=(G.ratN||0)+1),x,y,ex,ey,h:Math.atan2(ey-y,ex-x),t:0,zt:.3,zz:1,sp:330,step:0}}
+function ratTick(dt){const now=Date.now();
+ if(!G.rat){if(now>=G.ratNext)spawnRat();return}
+ const R=G.rat;R.t+=dt;R.zt-=dt;if(R.zt<=0){R.zt=.22+Math.random()*.35;R.zz=-R.zz}
+ let dx=R.ex-R.x,dy=R.ey-R.y,dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;const za=R.zz*.95;let hx=Math.cos(Math.atan2(dy,dx)+za),hy=Math.sin(Math.atan2(dy,dx)+za),panic=0;
+ if(R.t<22)for(const P of G.players){if(P.dead>0)continue;const ax=R.x-P.x,ay=R.y-P.y,d=Math.hypot(ax,ay);if(d<320){const w=(320-d)/320*2.6;hx+=ax/d*w;hy+=ay/d*w;panic=Math.max(panic,(320-d)/320)}}
+ if(panic>0&&R.t<22){const ex=R.x+hx*500,ey=R.y+hy*500;R.ex=cl(ex,-80,W+80);R.ey=cl(ey,-80,H+80);if(R.ex>0&&R.ex<W&&R.ey>0&&R.ey<H){/* keep heading for an edge */const toE=[[-80,R.y],[W+80,R.y],[R.x,-80],[R.x,H+80]].sort((a,b)=>Math.hypot(a[0]-ex,a[1]-ey)-Math.hypot(b[0]-ex,b[1]-ey))[0];R.ex=toE[0];R.ey=toE[1]}}
+ const want=Math.atan2(hy,hx);let dh=((want-R.h+Math.PI*3)%(Math.PI*2))-Math.PI;R.h+=cl(dh,-11*dt,11*dt);
+ const sp=R.sp+panic*240;R.x+=Math.cos(R.h)*sp*dt;R.y+=Math.sin(R.h)*sp*dt;R.step+=sp*dt;
+ const out=R.x<-70||R.x>W+70||R.y<-70||R.y>H+70;if((out&&R.t>1.2)||R.t>34){G.rat=null;G.ratNext=now+RAT_GAP}}
+function ratFromHost(){const ps=viewers();if(!ps.length||ps[0].sameTab)return false;const r=ps[0].presence.rt;
+ if(!r||!Number.isFinite(r.n)||!Number.isFinite(r.x)||!Number.isFinite(r.y)){G.rat=null;return true}
+ const x=cl(r.x,-200,W+200),y=cl(r.y,-200,H+200),h=num(r.h,-7,7,0);
+ if(!G.rat||G.rat.n!==r.n)G.rat={n:r.n,x,y,h,step:0,tx:x,ty:y};else{G.rat.tx=x;G.rat.ty=y;G.rat.h=h}return true}
+function drawRat(R){const x=R.x,y=R.y,t=R.step/18;ctx.save();ctx.translate(x,y);ctx.rotate(R.h);ctx.scale(1.45,1.45);
+ ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(3,5,24,11,0,0,6.29);ctx.fill();
+ ctx.strokeStyle='#d9a0a6';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-20,0);ctx.quadraticCurveTo(-34,Math.sin(t)*10,-48,Math.sin(t+1.5)*12);ctx.stroke();
+ ctx.strokeStyle='#1d1512';ctx.lineWidth=2.5;for(const[lx,s]of[[10,1],[-10,-1]])for(const side of[-1,1]){const k=Math.sin(t*2+(lx>0?0:Math.PI)+(side>0?Math.PI:0))*4;ctx.beginPath();ctx.moveTo(lx,side*8);ctx.lineTo(lx+k,side*14);ctx.stroke()}
+ ctx.fillStyle='#8d939b';ctx.strokeStyle='#1d1512';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(-2,0,21,11,0,0,6.29);ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(12,-8);ctx.quadraticCurveTo(30,-3,32,0);ctx.quadraticCurveTo(30,3,12,8);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#e7a6ae';ctx.beginPath();ctx.arc(32,0,2.8,0,6.29);ctx.fill();
+ for(const sd of[-1,1]){ctx.fillStyle='#8d939b';ctx.beginPath();ctx.arc(12,sd*9,6,0,6.29);ctx.fill();ctx.stroke();ctx.fillStyle='#e7a6ae';ctx.beginPath();ctx.arc(12,sd*9,3.2,0,6.29);ctx.fill();ctx.fillStyle='#1d1512';ctx.beginPath();ctx.arc(22,sd*4,1.8,0,6.29);ctx.fill()}
+ ctx.strokeStyle='rgba(29,21,18,.6)';ctx.lineWidth=1;for(const sd of[-1,1]){ctx.beginPath();ctx.moveTo(30,sd*2);ctx.lineTo(38,sd*6);ctx.moveTo(30,sd*2);ctx.lineTo(39,sd*1);ctx.stroke()}
+ ctx.restore()}
+
 /* ---------- broccoli prep tables by each spawn ---------- */
 const stReady=ci=>G&&STATIONS[ci]&&Date.now()>=(G.stTaken[ci]||0)+STATION_CD;
 function stationTick(P){if(!P.sim||P.dead>0||P.jt>0||!stReady(P.ci))return;const[x,y]=stC(P.ci);if(Math.hypot(P.x-x,P.y-y)<rad(P)+72){G.stTaken[P.ci]=Date.now();sfxPickup(P);applyPU(P,'veg');if(P===G.me){toast('Fresh broccoli from your prep table!');buzz(30)}}}
@@ -486,7 +514,7 @@ function updCtl(){$('ctl').textContent=useGyro()?'Tilt':'Stick';$('cal').hidden=
 
 /* ---------- game lifecycle ---------- */
 function newGame(mode,st,arg){resetGrid();resetPaint();inp.stick=null;inp.shoot=null;
- G={mode,st,end:st+DUR*1000,stTaken:{},mySp:null,seenSp:new Map(),cam:null,drops:[],fx:[],puffs:[],pus:[],puTaken:new Set(),puNext:1,players:[],me:null,mySh:[],myPk:[],myBm:null,frzAll:0,seenPk:new Set(),seenBm:new Map(),remote:new Map(),pt:0,ht:0,bar:[]};
+ G={mode,st,end:st+DUR*1000,rat:null,ratN:0,ratNext:st+RAT_GAP,stTaken:{},mySp:null,seenSp:new Map(),cam:null,drops:[],fx:[],puffs:[],pus:[],puTaken:new Set(),puNext:1,players:[],me:null,mySh:[],myPk:[],myBm:null,frzAll:0,seenPk:new Set(),seenBm:new Map(),remote:new Map(),pt:0,ht:0,bar:[]};
  if(mode==='solo'){G.me=mkP(0,{key:'me',sim:true,name:myName()});G.players.push(G.me);
   for(let i=1;i<=arg;i++)G.players.push(mkP(i,{key:'bot'+i,sim:true,bot:true,tx:SPAWNS[i][0],ty:SPAWNS[i][1],tt:0,ft:1.5}))}
  else{G.room=room;arg.forEach((peer,i)=>{const P=mkP(i,{key:peer});if(peer===myPeer){P.sim=true;P.name=myName();G.me=P}else{Object.assign(P,{remote:true,tx:P.x,ty:P.y,tvx:0,tvy:0,tt:0,lastShot:-1,lastPr:null});G.remote.set(peer,P)}G.players.push(P)})}
@@ -635,11 +663,12 @@ function gameTick(dt){const t=Date.now();
    for(const P of G.players){if(!P.sim||P.ci===d.ci||P.dead>0||P.inv>0||P.hits.has(d.sk))continue;if(Math.hypot(P.x-d.x,P.y-d.y)<rad(P)+6)hit(P,d.sk,d.ci)}
    if(d.t>=1){const L=Math.hypot(d.ex-d.sx,d.ey-d.sy)||1;if(d.seg)stroke(d.ex,d.ey,d.ex-(d.ex-d.sx)/L*d.seg,d.ey-(d.ey-d.sy)/L*d.seg,d.r*.75,d.ci);splash(d.ex,d.ey,d.r,d.ci,rngOf(d.seed));G.drops.splice(i,1)}}
   for(const P of G.players){if(P.dead>0||!(P.ef&1))continue;P.puffT-=dt;if(P.puffT<=0&&G.puffs.length<140){P.puffT=.06;const a=P.face+Math.PI+(Math.random()-.5)*.8,R=rad(P);G.puffs.push({x:P.x+Math.cos(a)*R,y:P.y+Math.sin(a)*R,vx:Math.cos(a)*40,vy:Math.sin(a)*40,t:0,r:10+Math.random()*10})}}
+  if(G.mode==='solo'||amHost()||!room)ratTick(dt);else if(ratFromHost()&&G.rat&&G.rat.tx!=null){const R=G.rat,f=Math.min(1,dt*12),ox=R.x,oy=R.y;R.x+=(R.tx-R.x)*f;R.y+=(R.ty-R.y)*f;R.step+=Math.hypot(R.x-ox,R.y-oy)}
   if(t>=G.end){cd.textContent='';endGame()}}
  for(const P of G.players){P.wob=Math.max(0,P.wob-dt);P.swing=Math.max(0,P.swing-dt)}
  for(let i=G.fx.length-1;i>=0;i--){G.fx[i].t+=dt;if(G.fx[i].t>(G.fx[i].big?.9:.6))G.fx.splice(i,1)}
  for(let i=G.puffs.length-1;i>=0;i--){const p=G.puffs[i];p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.95;p.vy*=.95;if(p.t>1.1)G.puffs.splice(i,1)}
- if(G.mode==='online'&&G.me&&room){G.pt-=dt;if(G.pt<=0){G.pt=.05;const m=G.me,o={m:G.st,x:Math.round(m.x),y:Math.round(m.y),vx:Math.round(m.vx),vy:Math.round(m.vy),f:m.fat,sd:m.sd,hm:m.helm,fa:+m.face.toFixed(2),ink:Math.round(m.ink),dd:m.dead>0?m.killer+1:0,ef:m.ef,sh:G.mySh,pk:G.myPk,j:m.jt>0?1:0,bt:G.stTaken[m.ci]||0};if(G.myBm)o.bm=G.myBm;if(G.mySp)o.sp=G.mySp;room.presence(o).catch(()=>{})}}
+ if(G.mode==='online'&&G.me&&room){G.pt-=dt;if(G.pt<=0){G.pt=.05;const m=G.me,o={m:G.st,x:Math.round(m.x),y:Math.round(m.y),vx:Math.round(m.vx),vy:Math.round(m.vy),f:m.fat,sd:m.sd,hm:m.helm,fa:+m.face.toFixed(2),ink:Math.round(m.ink),dd:m.dead>0?m.killer+1:0,ef:m.ef,sh:G.mySh,pk:G.myPk,j:m.jt>0?1:0,bt:G.stTaken[m.ci]||0};if(G.myBm)o.bm=G.myBm;if(G.mySp)o.sp=G.mySp;if(amHost())o.rt=G.rat?{n:G.rat.n,x:Math.round(G.rat.x),y:Math.round(G.rat.y),h:+G.rat.h.toFixed(2)}:null;room.presence(o).catch(()=>{})}}
  G.ht-=dt;if(G.ht<=0){G.ht=.3;const c=tally(G.players.length);c.forEach((v,i)=>{if(G.bar[i])G.bar[i].style.width=(v*100).toFixed(1)+'%'});
   const rem=Math.max(0,Math.ceil((G.end-Math.max(t,G.st))/1000));$('clock').textContent=Math.floor(rem/60)+':'+String(rem%60).padStart(2,'0');updCtl()}}
 
@@ -685,6 +714,7 @@ function draw(){const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHe
  ctx.setTransform(dpr*s,0,0,dpr*s,dpr*ox,dpr*oy);
  ctx.drawImage(fc,0,0,W,H);ctx.drawImage(pc,0,0,W,H);
  for(const P of G.players){const[sx,sy]=SPAWNS[P.ci];ctx.strokeStyle=COLORS[P.ci];ctx.lineWidth=6;ctx.setLineDash([14,10]);ctx.beginPath();ctx.arc(sx,sy,62,0,6.29);ctx.stroke();ctx.setLineDash([])}
+ if(G.rat&&state==='play')drawRat(G.rat);
  ctx.drawImage(wc,0,0,W,H);
  const tn=performance.now();
  for(const P of G.players){const ci=P.ci;if(!STATIONS[ci])continue;const[sx,sy]=stC(ci),ready=stReady(ci);
@@ -711,6 +741,7 @@ function draw(){const dpr=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHe
   const mw=Math.min(92,w*.22),mh=mw*H/W,mx=w-mw-8,my=hud+8,ms=mw/W;
   ctx.globalAlpha=.9;ctx.fillStyle='#1d1512';ctx.fillRect(mx-3,my-3,mw+6,mh+6);ctx.drawImage(fc,mx,my,mw,mh);ctx.drawImage(pc,mx,my,mw,mh);ctx.fillStyle='#c3cad2';for(const[x,y,ww,hh]of WALLS)ctx.fillRect(mx+x*ms,my+y*ms,Math.max(1,ww*ms),Math.max(1,hh*ms));
   for(const pu of G.pus){ctx.fillStyle='#fff';ctx.fillRect(mx+pu.x*ms-2,my+pu.y*ms-2,4,4)}
+  if(G.rat&&G.rat.x>0&&G.rat.x<W&&G.rat.y>0&&G.rat.y<H){ctx.fillStyle='#c9ced4';ctx.fillRect(mx+G.rat.x*ms-1.5,my+G.rat.y*ms-1.5,3,3)}
   for(const P of G.players){if(P.dead>0)continue;ctx.fillStyle=COLORS[P.ci];ctx.strokeStyle=P===me?'#fff':'#1d1512';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(mx+P.x*ms,my+P.y*ms,P===me?4:3.2,0,6.29);ctx.fill();ctx.stroke()}
   ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1;ctx.strokeRect(mx+(G.cam.x-vw/2)*ms,my+(G.cam.y-vh/2)*ms,vw*ms,vh*ms);ctx.globalAlpha=1;
   // see-through stick
