@@ -233,20 +233,63 @@ label{font-weight:900;display:flex;flex-direction:column;gap:6px}
 .got{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:30px}
 .got span{border:2px solid var(--c);color:var(--c);background:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:900}
 .tip{font-size:14px;font-weight:800;text-align:center;margin:0}
+.stars{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px}.stars i{width:18px;height:18px;background:#d8322a;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.rn{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mini{min-height:36px;font-size:14px;padding:0 10px;border-width:2px;box-shadow:0 2px 0 var(--ink)}
+#rnedit{display:flex;gap:8px}#rnedit input{min-height:44px}
+.coinv{display:inline-flex;align-items:center;gap:6px;font:22px/1 'Lilita One',sans-serif}
+.coin{display:inline-block;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a8,#f2c21b 55%,#b8860b);border:2px solid var(--ink);flex:none}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tabs button.on{background:var(--ink);color:#fff}
+.mlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.mrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:3px solid var(--c);border-radius:14px;padding:6px 10px}
+.mrow canvas{width:52px;height:52px}.mrow b{display:block}.mrow small{color:var(--c);font-weight:900}
+.mrow button{min-height:42px;font-size:14px;padding:0 10px;box-shadow:0 2px 0 var(--ink);white-space:nowrap}
+.mrow button .coin{width:14px;height:14px;vertical-align:-2px;margin-right:3px}
+.rec{background:#fff;border:3px solid var(--c);border-radius:16px;padding:10px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:start}
+.rec canvas{width:72px;height:72px}.rec h4{margin:0;font:19px/1.1 'Lilita One',sans-serif}.rec .rt{color:var(--c);font-weight:900;font-size:12px}
+.need{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.need span{font-size:12px;font-weight:900;border-radius:999px;padding:2px 8px;border:2px solid #3f8a2a;color:#2f6b1f;background:#effae3}.need span.miss{border-color:#c0392b;color:#a32a1c;background:#fde9e5}
+.rec button{min-height:40px;font-size:14px;padding:0 12px;box-shadow:0 2px 0 var(--ink)}
+.rec .on{font-size:12px;font-weight:900;margin-left:8px}
+.hint{font-size:13px;font-weight:700;margin:0;opacity:.8}
+[hidden]{display:none!important}
+#tomkt small,#tocook small{display:block;font-weight:800;font-size:12.5px;margin-top:3px}
 </style>
 <section id="rest" class="scr"><div class="card">
- <div class="rhead"><div class="badge" id="rlv">1</div><div><p class="rname" id="rname">Your Restaurant</p><p class="k" id="rrank">Dishwasher</p></div></div>
+ <div class="rhead"><div class="badge" id="rlv">1</div><div style="min-width:0;flex:1">
+  <div class="rn"><p class="rname" id="rname">Your Restaurant</p><button id="rnbtn" class="mini" type="button">Rename</button></div>
+  <div id="rnedit" hidden><input id="rnin" maxlength="24" autocomplete="off" aria-label="Restaurant name"><button id="rnsave" class="mini" type="button">Save</button></div>
+  <p class="k"><span id="rrank">Dishwasher</span><span class="stars" id="rstars"></span></p><p class="hint" id="rchef">Head chef: Chef Ladle</p></div></div>
  <div><div class="pbar"><span class="k" id="rxpt">0 / 100 XP</span><span class="note">+100 XP per win</span></div><span class="xpbar"><i id="rxp"></i></span></div>
  <div class="stats"><div><b id="swins">0</b>Wins</div><div><b id="sgames">0</b>Matches</div><div><b id="sfound">0/0</b>Found</div></div>
  <button id="ropen" class="big gold" type="button">Open picnic basket (0)</button>
+ <div class="row"><button id="tomkt" type="button"><span class="coinv" style="font-size:18px"><span class="coin"></span><span id="rcoins">0</span></span><small>Farmers' Market</small></button><button id="tocook" class="pea" type="button">Cookbook<small id="rdishes">0 dishes on your menu</small></button></div>
  <h3>Display counter</h3>
- <p class="note">Show off up to 3 ingredients. Tap a spot, then pick from your pantry.</p>
+ <p class="note">Show off up to 3 ingredients or dishes. Tap a spot, then pick from your menu or pantry.</p>
  <div class="counter"><div class="slots" id="slots"></div></div>
- <div id="pickban" class="banner" hidden><span id="pickt">Choose an ingredient</span><span><button id="pickclr" type="button">Empty it</button> <button id="pickx" type="button">Cancel</button></span></div>
+ <div id="pickban" class="banner" hidden><span id="pickt">Choose something to display</span><span><button id="pickclr" type="button">Empty it</button> <button id="pickx" type="button">Cancel</button></span></div>
+ <h3>Your menu</h3>
+ <ul class="pgrid" id="menu"></ul>
+ <p class="hint" id="menuhint">Cook recipes in the Cookbook to add dishes to your menu.</p>
  <h3>Pantry</h3>
  <p class="odds" id="odds"></p>
  <ul class="pgrid" id="pantry"></ul>
  <button id="rback" class="ghost" type="button">Back to the menu</button>
+</div></section>
+
+<section id="market" class="scr"><div class="card">
+ <h2>Farmers' Market</h2>
+ <p class="coinv"><span class="coin"></span><span id="mcoins">0</span><span class="note" style="font:800 14px Nunito,sans-serif">coins</span></p>
+ <div class="tabs"><button id="tsell" type="button" class="on">Sell</button><button id="tbuy" type="button">Buy</button></div>
+ <p class="hint" id="mhint"></p>
+ <ul class="mlist" id="mlist"></ul>
+ <button id="mback" class="ghost" type="button">Back to my restaurant</button>
+</div></section>
+
+<section id="cook" class="scr"><div class="card">
+ <h2>Cookbook</h2>
+ <p class="hint">Combine ingredients from your pantry into a dish for your menu. Cooking uses up the ingredients.</p>
+ <div class="mlist" id="clist"></div>
+ <button id="cback" class="ghost" type="button">Back to my restaurant</button>
 </div></section>
 
 <section id="basket" class="scr"><div class="card">
@@ -273,7 +316,7 @@ label{font-weight:900;display:flex;flex-direction:column;gap:6px}
 <script>
 {
 const $=i=>document.getElementById(i);
-const W=1800,H=2800,CELL=10,GW=W/CELL,GH=H/CELL,DUR=90,PR=38,TR=26,PU_EVERY=15000,POP=10,MAXSH=9,COST=12,VERSION='16',RAT_GAP=10000,VIEW_W=950,VIEW_H=1000,JUMP=.6,STATION_CD=12000,WS=.6,FIXED_THROW=true,THROW_D=PR*6,THROW_W=PR*2.4;
+const W=1800,H=2800,CELL=10,GW=W/CELL,GH=H/CELL,DUR=90,PR=38,TR=26,PU_EVERY=15000,POP=10,MAXSH=9,COST=12,VERSION='17',RAT_GAP=10000,VIEW_W=950,VIEW_H=1000,JUMP=.6,STATION_CD=12000,WS=.6,FIXED_THROW=true,THROW_D=PR*6,THROW_W=PR*2.4;
 const COLORS=['#e5482d','#8cc63f','#b5195b','#f2c21b'],DARK=['#9c2a16','#557a1f','#6e0d36','#a07c00'];
 const CNAMES=['Tomato','Pea','Borscht','Chowder'];
 const SPAWNS=[[900,2650],[900,150],[150,1400],[1650,1400]];
@@ -743,15 +786,35 @@ const INGS=[
  ['truffle','Black Truffle',3,'truffle','#2f2622','#5a4a40'],['saffron','Saffron',3,'threads','#e5482d','#f2a12b'],['lobster','Lobster',3,'lobster','#d8322a','#f2a39c'],['wagyu','Wagyu Beef',3,'steak','#c0394b','#ffe0e5'],
  ['goldleaf','Edible Gold Leaf',4,'sheet','#f2c21b','#fff3a8'],['caviar','Beluga Caviar',4,'caviar','#2b2f36','#9aa4ae'],['phoenix','Phoenix Chili',4,'chili','#ff5a1f','#ffd23f']];
 const ING=Object.fromEntries(INGS.map(a=>[a[0],{id:a[0],n:a[1],r:a[2],sh:a[3],c:a[4],c2:a[5]}]));
-const RANKS=[[1,'Dishwasher'],[3,'Prep Cook'],[5,'Line Cook'],[8,'Sous Chef'],[11,'Chef de Cuisine'],[15,'Executive Chef'],[20,'Master Chef'],[30,'Legendary Chef']];
+// recipes: [id, name, bowl?, base colour, {ingredient:count}]
+const RECIPES=[
+ ['mash','Mashed Potatoes',0,'#f3e3b5',{potato:2,butter:1,salt:1}],['gbutter','Garlic Butter',0,'#ffe58a',{garlic:1,butter:1}],
+ ['tsoup','Tomato Soup',1,'#e5482d',{tomato:2,onion:1,salt:1}],['frice','Fried Rice',1,'#f1dfae',{rice:1,egg:1,carrot:1,onion:1}],
+ ['bread','Fresh Bread',0,'#d9a35b',{flour:2,salt:1,butter:1}],['stock','Mirepoix Stock',1,'#e0b25a',{onion:1,carrot:1,celery:1}],
+ ['caprese','Caprese Salad',0,'#fff8ec',{tomato:1,basil:1,olive:1}],['lshrimp','Lemon Garlic Shrimp',0,'#ffb08a',{shrimp:1,lemon:1,garlic:1,butter:1}],
+ ['mrisotto','Mushroom Risotto',1,'#e8d7b5',{rice:1,mush:1,parm:1,butter:1}],['beggs','Bacon and Eggs',0,'#fff3d0',{bacon:1,egg:2,pepper:1}],
+ ['speppers','Stuffed Peppers',0,'#f2c21b',{bell:1,rice:1,tomato:1,onion:1}],
+ ['pesto','Pesto Pasta',1,'#7cbf4a',{basil:2,pine:1,parm:1,olive:1,flour:1}],['gsalmon','Grilled Salmon',0,'#ff9a7a',{salmon:1,lemon:1,pepper:1}],
+ ['bbrie','Baked Brie',0,'#fff3d6',{brie:1,flour:1,butter:1}],['pplate','Prosciutto Plate',0,'#f5c4cb',{prosc:1,parm:1,olive:1}],
+ ['brulee','Vanilla Creme Brulee',1,'#f5d58a',{vanilla:1,egg:2,butter:1}],
+ ['paella','Saffron Paella',1,'#f2a12b',{rice:1,saffron:1,shrimp:1,paprika:1}],['thermidor','Lobster Thermidor',0,'#f08a5a',{lobster:1,butter:1,parm:1,egg:1}],
+ ['trisotto','Truffle Risotto',1,'#e8dcc0',{truffle:1,rice:1,parm:1,butter:1}],['wagyu','Wagyu Steak Frites',0,'#c0394b',{wagyu:1,potato:2,salt:1,pepper:1}],
+ ['tower','Golden Caviar Tower',0,'#2b2f36',{caviar:1,goldleaf:1,egg:1,lemon:1}],['phoenix','Phoenix Feast',0,'#ff7a1f',{phoenix:1,wagyu:1,truffle:1,goldleaf:1}]];
+const RECIPE={};
+const SELL=[5,30,150,750,4000],BUY=[40,250,1200,6000,30000];
+const RANKS=[[1,'Dishwasher'],[3,'Prep Cook'],[5,'Line Cook'],[8,'Sous Chef'],[11,'Chef de Cuisine'],[15,'Executive Chef'],[20,'Master Chef'],[30,'Legendary Chef'],[40,'One Michelin Star'],[50,'Two Michelin Stars'],[60,'Three Michelin Stars']];
+const starsFor=lv=>lv>=60?3:lv>=50?2:lv>=40?1:0;
 const xpFor=lv=>100+50*(lv-1);
 function lvInfo(xp){let lv=1,left=xp;while(left>=xpFor(lv)){left-=xpFor(lv);lv++}let rank=RANKS[0][1];for(const[l,n]of RANKS)if(lv>=l)rank=n;return{lv,rank,into:left,need:xpFor(lv)}}
+for(const[id,n,bowl,col,need]of RECIPES)RECIPE[id]={id,n,bowl,col,need,r:Math.max(...Object.keys(need).map(k=>ING[k].r))};
 let PROF=null;
 function loadProf(){let p=null;try{p=JSON.parse(localStorage.getItem('sf-profile')||'null')}catch(e){}
  if(!p||typeof p!=='object')p={};const n=(v,d)=>Number.isFinite(v)&&v>=0?Math.floor(v):d;
- PROF={xp:n(p.xp,0),wins:n(p.wins,0),games:n(p.games,0),baskets:n(p.baskets,0),pantry:{},display:[null,null,null]};
+ PROF={xp:n(p.xp,0),wins:n(p.wins,0),games:n(p.games,0),baskets:n(p.baskets,0),coins:n(p.coins,0),rest:typeof p.rest==='string'?p.rest.slice(0,24):'',pantry:{},dishes:{},display:[null,null,null]};
+ if(p.dishes&&typeof p.dishes==='object')for(const k in p.dishes)if(RECIPE[k])PROF.dishes[k]=n(p.dishes[k],0);
  if(p.pantry&&typeof p.pantry==='object')for(const k in p.pantry)if(ING[k])PROF.pantry[k]=n(p.pantry[k],0);
- if(Array.isArray(p.display))for(let i=0;i<3;i++)PROF.display[i]=ING[p.display[i]]&&PROF.pantry[p.display[i]]?p.display[i]:null}
+ if(Array.isArray(p.display))for(let i=0;i<3;i++){let d=p.display[i];if(typeof d==='string'&&ING[d])d='i:'+d;PROF.display[i]=dispOk(d)?d:null}}
+function dispOk(d){if(typeof d!=='string')return false;const[t,id]=d.split(':');return t==='i'?!!(ING[id]&&PROF.pantry[id]>0):t==='r'?!!(RECIPE[id]&&PROF.dishes[id]>0):false}
 function saveProf(){try{localStorage.setItem('sf-profile',JSON.stringify(PROF))}catch(e){}}
 loadProf();
 function rollIng(){let x=Math.random()*100,r=0;for(;r<4;r++){if(x<RAR[r].p)break;x-=RAR[r].p}const pool=INGS.filter(a=>a[2]===r);return pool[Math.random()*pool.length|0][0]}
@@ -785,29 +848,74 @@ function drawIng(c,id,x,y,s){const I=ING[id];if(!I)return;c.save();c.translate(x
   case'chili':c.fillStyle=B;c.beginPath();c.moveTo(-.2*s,-.6*s);c.quadraticCurveTo(-.5*s,-1*s,0,-1.02*s);c.quadraticCurveTo(-.1*s,-.8*s,.2*s,-.95*s);c.quadraticCurveTo(.1*s,-.6*s,.3*s,-.5*s);c.closePath();c.fill();c.fillStyle=A;c.beginPath();c.moveTo(-.5*s,-.45*s);c.quadraticCurveTo(.3*s,-.55*s,.75*s,.7*s);c.quadraticCurveTo(-.1*s,.3*s,-.6*s,.15*s);c.closePath();c.fill();c.stroke();c.strokeStyle='#3e7a22';c.lineWidth=s*.14;c.beginPath();c.moveTo(-.55*s,-.15*s);c.quadraticCurveTo(-.85*s,-.3*s,-.75*s,-.6*s);c.stroke();break;
  }
  c.restore()}
+function drawDish(c,rid,x,y,s){const D=RECIPE[rid];if(!D)return;c.save();c.translate(x,y);c.lineWidth=Math.max(1.5,s*.06);c.strokeStyle='#1d1512';
+ c.fillStyle='rgba(0,0,0,.15)';c.beginPath();c.ellipse(s*.05,s*.12,s*.95,s*.62,0,0,6.29);c.fill();
+ if(D.bowl){c.fillStyle='#fff';c.beginPath();c.ellipse(0,0,s*.9,s*.58,0,0,6.29);c.fill();c.stroke();c.fillStyle=D.col;c.beginPath();c.ellipse(0,-s*.04,s*.72,s*.42,0,0,6.29);c.fill();c.strokeStyle='rgba(0,0,0,.2)';c.stroke()}
+ else{c.fillStyle='#fff';c.beginPath();c.ellipse(0,0,s*.95,s*.6,0,0,6.29);c.fill();c.stroke();c.strokeStyle='#d9d2c3';c.beginPath();c.ellipse(0,0,s*.72,s*.44,0,0,6.29);c.stroke();c.fillStyle=D.col;c.beginPath();c.ellipse(0,-s*.02,s*.55,s*.32,0,0,6.29);c.fill();c.strokeStyle='rgba(0,0,0,.25)';c.stroke()}
+ const ks=Object.keys(D.need).slice(0,3),pos=[[-.36,-.1],[.34,-.06],[0,.12]];ks.forEach((k,i)=>drawIng(c,k,pos[i][0]*s,pos[i][1]*s-s*.05,s*.24));
+ c.restore()}
+function dishCanvas(id,px){const cv2=document.createElement('canvas');cv2.width=cv2.height=px*2;const c=cv2.getContext('2d');drawDish(c,id,px,px*1.05,px*.92);return cv2}
 function ingCanvas(id,px){const cv2=document.createElement('canvas');cv2.width=cv2.height=px*2;const c=cv2.getContext('2d');if(ING[id])drawIng(c,id,px,px*1.02,px*.8);return cv2}
-function updTitleProf(){const L=lvInfo(PROF.xp);$('trank').textContent='Lv '+L.lv+' · '+L.rank;$('txp').style.width=(L.into/L.need*100).toFixed(1)+'%';$('tnote').textContent=PROF.baskets?('My restaurant · '+PROF.baskets+' picnic basket'+(PROF.baskets>1?'s':'')+' to open!'):'My restaurant and pantry'}
+function restName(){return PROF.rest||(myName()+"'s Kitchen")}
+function updTitleProf(){const L=lvInfo(PROF.xp);$('trank').textContent='Lv '+L.lv+' · '+L.rank;$('txp').style.width=(L.into/L.need*100).toFixed(1)+'%';$('tnote').textContent=PROF.baskets?(restName()+' · '+PROF.baskets+' picnic basket'+(PROF.baskets>1?'s':'')+' to open!'):restName()+' · market, cookbook and pantry'}
 updTitleProf();
 let pickSlot=-1;
-function renderRest(){const L=lvInfo(PROF.xp),name=myName();
- $('rname').textContent=name+"'s Restaurant";$('rrank').textContent=L.rank;$('rlv').textContent=L.lv;$('rxpt').textContent=L.into+' / '+L.need+' XP';$('rxp').style.width=(L.into/L.need*100).toFixed(1)+'%';
+function tile(kind,id,have,onPick){const I=kind==='i'?ING[id]:RECIPE[id],li=document.createElement('li');li.className='ing r'+I.r+(have?'':' no');li.append(kind==='i'?ingCanvas(id,40):dishCanvas(id,40));
+ const nm=document.createElement('span');nm.textContent=have||kind==='r'?I.n:'???';const rt=document.createElement('span');rt.className='rt';rt.textContent=RAR[I.r].n;li.append(nm,rt);
+ if(have){const c=document.createElement('span');c.className='cnt';c.textContent='×'+have;li.append(c);li.tabIndex=0;li.setAttribute('role','button');li.onclick=onPick;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onPick()}}}
+ return li}
+function placeDisplay(d){if(pickSlot<0){toast('Tap a spot on your display counter first');return}PROF.display=PROF.display.map((x,i)=>i!==pickSlot&&x===d?null:x);PROF.display[pickSlot]=d;pickSlot=-1;saveProf();renderRest();$('slots').scrollIntoView({behavior:'smooth',block:'center'})}
+function renderRest(){const L=lvInfo(PROF.xp);PROF.display=PROF.display.map(d=>dispOk(d)?d:null);
+ $('rname').textContent=restName();$('rchef').textContent='Head chef: '+myName();$('rrank').textContent=L.rank;$('rlv').textContent=L.lv;
+ const st=$('rstars');st.textContent='';for(let i=0;i<starsFor(L.lv);i++)st.append(document.createElement('i'));
+ $('rxpt').textContent=L.into+' / '+L.need+' XP';$('rxp').style.width=(L.into/L.need*100).toFixed(1)+'%';
  $('swins').textContent=PROF.wins;$('sgames').textContent=PROF.games;const found=INGS.filter(a=>PROF.pantry[a[0]]>0).length;$('sfound').textContent=found+'/'+INGS.length;
  $('ropen').textContent='Open picnic basket ('+PROF.baskets+')';$('ropen').disabled=!PROF.baskets;
- const sl=$('slots');sl.textContent='';PROF.display.forEach((id,i)=>{const b=document.createElement('button');b.type='button';b.className='slot'+(i===pickSlot?' pick':'');
-  if(id&&ING[id]){b.classList.add('r'+ING[id].r);b.append(ingCanvas(id,40));const t=document.createElement('span');t.textContent=ING[id].n;t.style.color=RAR[ING[id].r].c;b.append(t)}else{const t=document.createElement('em');t.textContent='Empty spot';b.append(t)}
-  b.onclick=()=>{pickSlot=pickSlot===i?-1:i;renderRest();if(pickSlot>=0)$('pantry').scrollIntoView({behavior:'smooth',block:'start'})};sl.append(b)});
- $('pickban').hidden=pickSlot<0;if(pickSlot>=0)$('pickt').textContent='Pick an ingredient for spot '+(pickSlot+1);
+ $('rcoins').textContent=PROF.coins.toLocaleString();const nd=Object.values(PROF.dishes).filter(v=>v>0).length;$('rdishes').textContent=nd+' of '+RECIPES.length+' dishes on your menu';
+ const sl=$('slots');sl.textContent='';PROF.display.forEach((d,i)=>{const b=document.createElement('button');b.type='button';b.className='slot'+(i===pickSlot?' pick':'');
+  if(d){const[t,id]=d.split(':'),I=t==='i'?ING[id]:RECIPE[id];b.classList.add('r'+I.r);b.append(t==='i'?ingCanvas(id,40):dishCanvas(id,40));const tx=document.createElement('span');tx.textContent=I.n;tx.style.color=RAR[I.r].c;b.append(tx)}
+  else{const t=document.createElement('em');t.textContent='Empty spot';b.append(t)}
+  b.onclick=()=>{pickSlot=pickSlot===i?-1:i;renderRest();if(pickSlot>=0)$('menu').scrollIntoView({behavior:'smooth',block:'start'})};sl.append(b)});
+ $('pickban').hidden=pickSlot<0;if(pickSlot>=0)$('pickt').textContent='Pick a dish or ingredient for spot '+(pickSlot+1);
+ const mu=$('menu');mu.textContent='';let any=0;for(const r of RECIPES){const have=PROF.dishes[r[0]]||0;if(!have)continue;any++;mu.append(tile('r',r[0],have,()=>placeDisplay('r:'+r[0])))}$('menuhint').hidden=!!any;
  const od=$('odds');od.textContent='Basket odds per ingredient: ';RAR.forEach((r,i)=>{const sp=document.createElement('span');sp.className='r'+i;sp.textContent=r.n+' '+r.p+'%';od.append(sp)});
- const ul=$('pantry');ul.textContent='';for(const a of INGS){const id=a[0],I=ING[id],have=PROF.pantry[id]||0,li=document.createElement('li');li.className='ing r'+I.r+(have?'':' no');li.append(ingCanvas(id,40));
-  const nm=document.createElement('span');nm.textContent=have?I.n:'???';const rt=document.createElement('span');rt.className='rt';rt.textContent=RAR[I.r].n;li.append(nm,rt);
-  if(have){const c=document.createElement('span');c.className='cnt';c.textContent='×'+have;li.append(c);li.tabIndex=0;li.setAttribute('role','button');
-   const act=()=>{if(pickSlot<0){toast('Tap a spot on your display counter first');return}PROF.display=PROF.display.map((d,i)=>i!==pickSlot&&d===id?null:d);PROF.display[pickSlot]=id;pickSlot=-1;saveProf();renderRest();$('slots').scrollIntoView({behavior:'smooth',block:'center'})};
-   li.onclick=act;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}}}
-  ul.append(li)}}
-$('myrest').onclick=()=>{pickSlot=-1;renderRest();setScreen('rest')};
+ const ul=$('pantry');ul.textContent='';for(const a of INGS){const id=a[0];ul.append(tile('i',id,PROF.pantry[id]||0,()=>placeDisplay('i:'+id)))}}
+$('myrest').onclick=()=>{pickSlot=-1;$('rnedit').hidden=true;renderRest();setScreen('rest')};
 $('rback').onclick=()=>{updTitleProf();setScreen('title')};
 $('pickx').onclick=()=>{pickSlot=-1;renderRest()};
 $('pickclr').onclick=()=>{if(pickSlot>=0){PROF.display[pickSlot]=null;pickSlot=-1;saveProf();renderRest()}};
+$('rnbtn').onclick=()=>{$('rnin').value=PROF.rest||restName();$('rnedit').hidden=false;$('rnin').focus()};
+$('rnsave').onclick=()=>{PROF.rest=$('rnin').value.replace(/\s+/g,' ').trim().slice(0,24);saveProf();$('rnedit').hidden=true;renderRest();updTitleProf()};
+$('rnin').onkeydown=e=>{if(e.key==='Enter')$('rnsave').click()};
+/* ---------- Farmers' Market ---------- */
+let mTab='sell',mConfirm=null;
+function renderMarket(){$('mcoins').textContent=PROF.coins.toLocaleString();$('tsell').classList.toggle('on',mTab==='sell');$('tbuy').classList.toggle('on',mTab==='buy');
+ const ul=$('mlist');ul.textContent='';const rows=INGS.filter(a=>mTab==='sell'?(PROF.pantry[a[0]]>0):!(PROF.pantry[a[0]]>0));
+ $('mhint').textContent=mTab==='sell'?(rows.length?'Sell ingredients for coins. Your last copy of anything asks you twice.':'Your pantry is empty. Win matches to earn picnic baskets.'):(rows.length?'Buy ingredients you have not found yet.':'You have found every ingredient!');
+ for(const a of rows){const id=a[0],I=ING[id],li=document.createElement('li');li.className='mrow r'+I.r;li.append(ingCanvas(id,26));
+  const d=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');b.textContent=I.n;sm.textContent=RAR[I.r].n+(mTab==='sell'?' · you have '+PROF.pantry[id]:'');d.append(b,sm);
+  const btn=document.createElement('button');btn.type='button';const coin=document.createElement('span');coin.className='coin';
+  if(mTab==='sell'){const last=PROF.pantry[id]===1,ask=mConfirm===id;btn.append(coin,(ask?'Sell your last one? ':'Sell for ')+SELL[I.r].toLocaleString());if(ask)btn.className='red';
+   btn.onclick=()=>{if(last&&mConfirm!==id){mConfirm=id;renderMarket();return}mConfirm=null;PROF.pantry[id]--;PROF.coins+=SELL[I.r];PROF.display=PROF.display.map(x=>dispOk(x)?x:null);saveProf();snd(()=>SFX.pickup(1),.8);renderMarket()}}
+  else{const price=BUY[I.r];btn.append(coin,'Buy for '+price.toLocaleString());btn.disabled=PROF.coins<price;
+   btn.onclick=()=>{if(PROF.coins<price)return;PROF.coins-=price;PROF.pantry[id]=(PROF.pantry[id]||0)+1;saveProf();snd(()=>SFX.appear(I.r>=2?0:1),1);toast(I.n+' added to your pantry!');renderMarket()}}
+  li.append(d,btn);ul.append(li)}}
+$('tomkt').onclick=()=>{boot();mTab='sell';mConfirm=null;renderMarket();setScreen('market')};
+$('tsell').onclick=()=>{mTab='sell';mConfirm=null;renderMarket()};$('tbuy').onclick=()=>{mTab='buy';mConfirm=null;renderMarket()};
+$('mback').onclick=()=>{renderRest();setScreen('rest')};
+/* ---------- Cookbook ---------- */
+function canCook(r){return Object.entries(r.need).every(([k,n])=>(PROF.pantry[k]||0)>=n)}
+function renderCook(){const box=$('clist');box.textContent='';
+ const list=RECIPES.map(a=>RECIPE[a[0]]).sort((a,b)=>(canCook(b)-canCook(a))||(a.r-b.r));
+ for(const r of list){const el=document.createElement('div');el.className='rec r'+r.r;el.append(dishCanvas(r.id,36));
+  const d=document.createElement('div'),h=document.createElement('h4');h.textContent=r.n;const rt=document.createElement('span');rt.className='rt';rt.textContent=RAR[r.r].n+' dish';
+  const nd=document.createElement('div');nd.className='need';for(const[k,n]of Object.entries(r.need)){const have=PROF.pantry[k]||0,sp=document.createElement('span');if(have<n)sp.className='miss';sp.textContent=(PROF.pantry[k]>0||have>=n?ING[k].n:ING[k].n)+' '+Math.min(have,n)+'/'+n;nd.append(sp)}
+  const btn=document.createElement('button');btn.type='button';btn.textContent='Cook it';const ok=canCook(r);btn.disabled=!ok;if(ok)btn.className='red';
+  btn.onclick=()=>{if(!canCook(r))return;for(const[k,n]of Object.entries(r.need))PROF.pantry[k]-=n;PROF.dishes[r.id]=(PROF.dishes[r.id]||0)+1;PROF.display=PROF.display.map(x=>dispOk(x)?x:null);saveProf();boot();snd(()=>SFX.appear(2),1);toast(r.n+' is on your menu!');renderCook()};
+  const on=document.createElement('span');on.className='on';const c=PROF.dishes[r.id]||0;on.textContent=c?'On your menu ×'+c:'';
+  d.append(h,rt,nd,btn,on);el.append(d);box.append(el)}}
+$('tocook').onclick=()=>{renderCook();setScreen('cook')};
+$('cback').onclick=()=>{renderRest();setScreen('rest')};
 /* basket opening */
 let BK=null;
 function openBasketScreen(from){if(!PROF.baskets){renderRest();setScreen('rest');return}boot();BK={items:[],shown:0,opened:false,from};
