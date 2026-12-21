@@ -252,7 +252,16 @@ label{font-weight:900;display:flex;flex-direction:column;gap:6px}
 .rec .on{font-size:12px;font-weight:900;margin-left:8px}
 .hint{font-size:13px;font-weight:700;margin:0;opacity:.8}
 [hidden]{display:none!important}
-#tomkt small,#tocook small{display:block;font-weight:800;font-size:12.5px;margin-top:3px}
+.mstars{display:inline-flex;gap:2px;vertical-align:middle}.mstars i{width:14px;height:14px;background:#d8322a;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}.mstars i.off{background:#d6ccbb}
+.tool{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px}
+.tool canvas{width:84px;height:84px}.tool h4{margin:0;font:19px/1.1 'Lilita One',sans-serif}.tool .gr{font-weight:900;font-size:13px}
+.odbar{display:flex;height:16px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;margin:6px 0 2px}.odbar i{display:block;height:100%}
+.odleg{font-size:11.5px;font-weight:800;display:flex;gap:8px;flex-wrap:wrap}
+.tool button{min-height:40px;font-size:14px;padding:0 10px;box-shadow:0 2px 0 var(--ink);margin-top:6px}
+#cooked .card{align-items:center;text-align:center}#cooked canvas{width:220px;height:220px}
+#cooked .mstars i{width:44px;height:44px;animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}#cooked .mstars i:nth-child(2){animation-delay:.25s}#cooked .mstars i:nth-child(3){animation-delay:.5s}
+.verdict{font:22px/1.1 'Lilita One',sans-serif;margin:0}
+#tomkt small,#tocook small,#togear small{display:block;font-weight:800;font-size:12.5px;margin-top:3px}
 </style>
 <section id="rest" class="scr"><div class="card">
  <div class="rhead"><div class="badge" id="rlv">1</div><div style="min-width:0;flex:1">
@@ -263,6 +272,7 @@ label{font-weight:900;display:flex;flex-direction:column;gap:6px}
  <div class="stats"><div><b id="swins">0</b>Wins</div><div><b id="sgames">0</b>Matches</div><div><b id="sfound">0/0</b>Found</div></div>
  <button id="ropen" class="big gold" type="button">Open picnic basket (0)</button>
  <div class="row"><button id="tomkt" type="button"><span class="coinv" style="font-size:18px"><span class="coin"></span><span id="rcoins">0</span></span><small>Farmers' Market</small></button><button id="tocook" class="pea" type="button">Cookbook<small id="rdishes">0 dishes on your menu</small></button></div>
+ <button id="togear" type="button">Cookware<small id="rgear">All Rusty</small></button>
  <h3>Display counter</h3>
  <p class="note">Show off up to 3 ingredients or dishes. Tap a spot, then pick from your menu or pantry.</p>
  <div class="counter"><div class="slots" id="slots"></div></div>
@@ -285,6 +295,21 @@ label{font-weight:900;display:flex;flex-direction:column;gap:6px}
  <button id="mback" class="ghost" type="button">Back to my restaurant</button>
 </div></section>
 
+<section id="gear" class="scr"><div class="card">
+ <h2>Cookware</h2>
+ <p class="coinv"><span class="coin"></span><span id="gcoins">0</span><span class="note" style="font:800 14px Nunito,sans-serif">coins</span></p>
+ <p class="hint">Better cookware gives better odds of a Michelin-star dish. Each recipe is cooked in one piece, shown in the Cookbook.</p>
+ <div class="mlist" id="glist"></div>
+ <button id="gback" class="ghost" type="button">Back to my restaurant</button>
+</div></section>
+<section id="cooked" class="scr dim"><div class="card">
+ <p class="k" id="ckfrom">Cooked in your Rusty Stock Pot</p>
+ <canvas id="ckcv" width="440" height="440"></canvas>
+ <div id="ckstars"></div>
+ <h2 id="ckname">Dish</h2>
+ <p class="verdict" id="ckverdict"></p>
+ <div class="row"><button id="ckmore" class="big red" type="button">Back to the Cookbook</button><button id="ckrest" class="ghost" type="button">My restaurant</button></div>
+</div></section>
 <section id="cook" class="scr"><div class="card">
  <h2>Cookbook</h2>
  <p class="hint">Combine ingredients from your pantry into a dish for your menu. Cooking uses up the ingredients.</p>
@@ -316,7 +341,7 @@ label{font-weight:900;display:flex;flex-direction:column;gap:6px}
 <script>
 {
 const $=i=>document.getElementById(i);
-const W=1800,H=2800,CELL=10,GW=W/CELL,GH=H/CELL,DUR=90,PR=38,TR=26,PU_EVERY=15000,POP=10,MAXSH=9,COST=12,VERSION='17',RAT_GAP=10000,VIEW_W=950,VIEW_H=1000,JUMP=.6,STATION_CD=12000,WS=.6,FIXED_THROW=true,THROW_D=PR*6,THROW_W=PR*2.4;
+const W=1800,H=2800,CELL=10,GW=W/CELL,GH=H/CELL,DUR=90,PR=38,TR=26,PU_EVERY=15000,POP=10,MAXSH=9,COST=12,VERSION='18',RAT_GAP=10000,VIEW_W=950,VIEW_H=1000,JUMP=.6,STATION_CD=12000,WS=.6,FIXED_THROW=true,THROW_D=PR*6,THROW_W=PR*2.4;
 const COLORS=['#e5482d','#8cc63f','#b5195b','#f2c21b'],DARK=['#9c2a16','#557a1f','#6e0d36','#a07c00'];
 const CNAMES=['Tomato','Pea','Borscht','Chowder'];
 const SPAWNS=[[900,2650],[900,150],[150,1400],[1650,1400]];
@@ -802,6 +827,17 @@ const RECIPES=[
  ['tower','Golden Caviar Tower',0,'#2b2f36',{caviar:1,goldleaf:1,egg:1,lemon:1}],['phoenix','Phoenix Feast',0,'#ff7a1f',{phoenix:1,wagyu:1,truffle:1,goldleaf:1}]];
 const RECIPE={};
 const SELL=[5,30,150,750,4000],BUY=[40,250,1200,6000,30000];
+const TOOLS=[['pot','Stock Pot'],['pan','Skillet'],['bake','Baking Dish'],['knife',"Chef's Knife"]];
+const TOOLN=Object.fromEntries(TOOLS);
+// grade: name, upgrade price, star odds [0,1,2,3] in %, colours
+const GRADES=[
+ {n:'Rusty',p:0,o:[70,25,5,0],c:'#9a5a32',c2:'#c47a43',t:'#6b3d22'},
+ {n:'Cast Iron',p:150,o:[50,35,13,2],c:'#3a3d42',c2:'#5b6068',t:'#1f2124'},
+ {n:'Stainless Steel',p:600,o:[35,40,20,5],c:'#b9c2cc',c2:'#eef2f5',t:'#7d8691'},
+ {n:'Hammered Copper',p:2000,o:[20,40,30,10],c:'#c8743a',c2:'#f2a774',t:'#8a4a22'},
+ {n:'Damascus Steel',p:6000,o:[10,35,38,17],c:'#6f7880',c2:'#c3cad2',t:'#3d444b'},
+ {n:'Gilded Moon Steel',p:20000,o:[3,25,42,30],c:'#c9d6f0',c2:'#ffffff',t:'#f2c21b'}];
+const TOOLFOR={mash:'pot',gbutter:'pan',tsoup:'pot',frice:'pan',bread:'bake',stock:'pot',caprese:'knife',lshrimp:'pan',mrisotto:'pot',beggs:'pan',speppers:'bake',pesto:'pot',gsalmon:'pan',bbrie:'bake',pplate:'knife',brulee:'bake',paella:'pan',thermidor:'bake',trisotto:'pot',wagyu:'pan',tower:'knife',phoenix:'pan'};
 const RANKS=[[1,'Dishwasher'],[3,'Prep Cook'],[5,'Line Cook'],[8,'Sous Chef'],[11,'Chef de Cuisine'],[15,'Executive Chef'],[20,'Master Chef'],[30,'Legendary Chef'],[40,'One Michelin Star'],[50,'Two Michelin Stars'],[60,'Three Michelin Stars']];
 const starsFor=lv=>lv>=60?3:lv>=50?2:lv>=40?1:0;
 const xpFor=lv=>100+50*(lv-1);
@@ -811,10 +847,12 @@ let PROF=null;
 function loadProf(){let p=null;try{p=JSON.parse(localStorage.getItem('sf-profile')||'null')}catch(e){}
  if(!p||typeof p!=='object')p={};const n=(v,d)=>Number.isFinite(v)&&v>=0?Math.floor(v):d;
  PROF={xp:n(p.xp,0),wins:n(p.wins,0),games:n(p.games,0),baskets:n(p.baskets,0),coins:n(p.coins,0),rest:typeof p.rest==='string'?p.rest.slice(0,24):'',pantry:{},dishes:{},display:[null,null,null]};
- if(p.dishes&&typeof p.dishes==='object')for(const k in p.dishes)if(RECIPE[k])PROF.dishes[k]=n(p.dishes[k],0);
+ if(p.dishes&&typeof p.dishes==='object')for(const k in p.dishes)if(RECIPE[k]){const v=p.dishes[k];PROF.dishes[k]=Array.isArray(v)?[0,1,2,3].map(i=>n(v[i],0)):[n(v,0),0,0,0]}
+ PROF.gear={};for(const[t]of TOOLS)PROF.gear[t]=p.gear&&Number.isFinite(p.gear[t])?cl(Math.floor(p.gear[t]),0,GRADES.length-1):0;
  if(p.pantry&&typeof p.pantry==='object')for(const k in p.pantry)if(ING[k])PROF.pantry[k]=n(p.pantry[k],0);
- if(Array.isArray(p.display))for(let i=0;i<3;i++){let d=p.display[i];if(typeof d==='string'&&ING[d])d='i:'+d;PROF.display[i]=dispOk(d)?d:null}}
-function dispOk(d){if(typeof d!=='string')return false;const[t,id]=d.split(':');return t==='i'?!!(ING[id]&&PROF.pantry[id]>0):t==='r'?!!(RECIPE[id]&&PROF.dishes[id]>0):false}
+ if(Array.isArray(p.display))for(let i=0;i<3;i++){let d=p.display[i];if(typeof d==='string'&&ING[d])d='i:'+d;if(typeof d==='string'&&/^r:[a-z]+$/.test(d))d+=':0';PROF.display[i]=dispOk(d)?d:null}}
+function dispOk(d){if(typeof d!=='string')return false;const[t,id,st]=d.split(':');return t==='i'?!!(ING[id]&&PROF.pantry[id]>0):t==='r'?!!(RECIPE[id]&&PROF.dishes[id]&&PROF.dishes[id][+st|0]>0&&/^[0-3]$/.test(st||'')):false}
+const dishTotal=id=>(PROF.dishes[id]||[0,0,0,0]).reduce((a,b)=>a+b,0);
 function saveProf(){try{localStorage.setItem('sf-profile',JSON.stringify(PROF))}catch(e){}}
 loadProf();
 function rollIng(){let x=Math.random()*100,r=0;for(;r<4;r++){if(x<RAR[r].p)break;x-=RAR[r].p}const pool=INGS.filter(a=>a[2]===r);return pool[Math.random()*pool.length|0][0]}
@@ -848,19 +886,65 @@ function drawIng(c,id,x,y,s){const I=ING[id];if(!I)return;c.save();c.translate(x
   case'chili':c.fillStyle=B;c.beginPath();c.moveTo(-.2*s,-.6*s);c.quadraticCurveTo(-.5*s,-1*s,0,-1.02*s);c.quadraticCurveTo(-.1*s,-.8*s,.2*s,-.95*s);c.quadraticCurveTo(.1*s,-.6*s,.3*s,-.5*s);c.closePath();c.fill();c.fillStyle=A;c.beginPath();c.moveTo(-.5*s,-.45*s);c.quadraticCurveTo(.3*s,-.55*s,.75*s,.7*s);c.quadraticCurveTo(-.1*s,.3*s,-.6*s,.15*s);c.closePath();c.fill();c.stroke();c.strokeStyle='#3e7a22';c.lineWidth=s*.14;c.beginPath();c.moveTo(-.55*s,-.15*s);c.quadraticCurveTo(-.85*s,-.3*s,-.75*s,-.6*s);c.stroke();break;
  }
  c.restore()}
-function drawDish(c,rid,x,y,s){const D=RECIPE[rid];if(!D)return;c.save();c.translate(x,y);c.lineWidth=Math.max(1.5,s*.06);c.strokeStyle='#1d1512';
+function mixCol(hex,to,k){const a=parseInt(hex.slice(1),16),b=parseInt(to.slice(1),16),m=(x,y)=>Math.round(x+(y-x)*k);return'rgb('+m(a>>16,b>>16)+','+m(a>>8&255,b>>8&255)+','+m(a&255,b&255)+')'}
+function drawDish(c,rid,x,y,s,st){const D=RECIPE[rid];if(!D)return;st=st|0;const R=rngOf(hashStr(rid)+st*97);c.save();c.translate(x,y);c.lineWidth=Math.max(1.5,s*.06);c.strokeStyle='#1d1512';
+ const food=st===0?mixCol(D.col,'#8a7d6a',.55):st===1?mixCol(D.col,'#8a7d6a',.18):D.col,plate=st===0?'#e9e1cf':st===3?'#ffffff':'#fbfaf6';
  c.fillStyle='rgba(0,0,0,.15)';c.beginPath();c.ellipse(s*.05,s*.12,s*.95,s*.62,0,0,6.29);c.fill();
- if(D.bowl){c.fillStyle='#fff';c.beginPath();c.ellipse(0,0,s*.9,s*.58,0,0,6.29);c.fill();c.stroke();c.fillStyle=D.col;c.beginPath();c.ellipse(0,-s*.04,s*.72,s*.42,0,0,6.29);c.fill();c.strokeStyle='rgba(0,0,0,.2)';c.stroke()}
- else{c.fillStyle='#fff';c.beginPath();c.ellipse(0,0,s*.95,s*.6,0,0,6.29);c.fill();c.stroke();c.strokeStyle='#d9d2c3';c.beginPath();c.ellipse(0,0,s*.72,s*.44,0,0,6.29);c.stroke();c.fillStyle=D.col;c.beginPath();c.ellipse(0,-s*.02,s*.55,s*.32,0,0,6.29);c.fill();c.strokeStyle='rgba(0,0,0,.25)';c.stroke()}
- const ks=Object.keys(D.need).slice(0,3),pos=[[-.36,-.1],[.34,-.06],[0,.12]];ks.forEach((k,i)=>drawIng(c,k,pos[i][0]*s,pos[i][1]*s-s*.05,s*.24));
+ // plate / bowl (st 0: chipped, st 3: gold rim)
+ c.fillStyle=plate;c.beginPath();c.ellipse(0,0,s*.95,s*(D.bowl?.6:.6),0,0,6.29);c.fill();c.stroke();
+ if(st===3){c.strokeStyle='#e0b018';c.lineWidth=s*.07;c.beginPath();c.ellipse(0,0,s*.86,s*.53,0,0,6.29);c.stroke();c.lineWidth=Math.max(1.5,s*.06);c.strokeStyle='#1d1512'}
+ else{c.strokeStyle=st===0?'#cfc4ad':'#ded7c8';c.beginPath();c.ellipse(0,0,s*.74,s*.45,0,0,6.29);c.stroke();c.strokeStyle='#1d1512'}
+ if(st===0){c.fillStyle='#d8ccb2';c.beginPath();c.moveTo(s*.78,-s*.28);c.lineTo(s*.95,-s*.12);c.lineTo(s*.86,-s*.05);c.closePath();c.fill()}
+ // food: messy blob at 0, neat oval up top
+ c.fillStyle=food;c.beginPath();
+ if(st===0){for(let i=0;i<=12;i++){const a=i/12*6.283,r=(.5+R()*.22)*s;const px2=Math.cos(a)*r+s*.1,py2=Math.sin(a)*r*.6+s*.04;if(i)c.lineTo(px2,py2);else c.moveTo(px2,py2)}c.closePath()}
+ else c.ellipse(0,-s*.02,s*(st===3?.5:.56),s*(st===3?.3:.33),0,0,6.29);
+ c.fill();c.strokeStyle='rgba(0,0,0,.25)';c.stroke();c.strokeStyle='#1d1512';
+ if(st===0){c.fillStyle=food;for(let i=0;i<4;i++){const a=R()*6.283;c.beginPath();c.ellipse(Math.cos(a)*s*.78,Math.sin(a)*s*.47,s*(.05+R()*.06),s*.04,a,0,6.29);c.fill()}}
+ if(st>=2){c.strokeStyle=st===3?'rgba(120,40,20,.75)':'rgba(120,40,20,.5)';c.lineWidth=s*.04;c.beginPath();c.arc(-s*.05,s*.0,s*.36,.3,2.6);c.stroke();c.lineWidth=Math.max(1.5,s*.06);c.strokeStyle='#1d1512'}
+ // ingredients on top (tidy as stars rise)
+ const ks=Object.keys(D.need).slice(0,3),pos=st===0?[[-.25,.08],[.28,-.18],[.08,.2]]:[[-.32,-.08],[.3,-.06],[0,.1]];
+ ks.forEach((k,i)=>{c.save();c.translate(pos[i][0]*s,pos[i][1]*s-s*.05);if(st===0)c.rotate((R()-.5)*1.2);drawIng(c,k,0,0,s*(st===0?.2:.24));c.restore()});
+ // garnish
+ if(st>=1){c.fillStyle='#3f9b3a';const g=st===1?1:st===2?2:4;for(let i=0;i<g;i++){const a=-1.2+i*.55;c.beginPath();c.ellipse(Math.cos(a)*s*.18,-s*.22+Math.sin(a)*s*.06,s*.08,s*.035,a,0,6.29);c.fill()}}
+ if(st===3){c.fillStyle='#fff7c2';c.beginPath();c.arc(s*.05,-s*.27,s*.05,0,6.29);c.fill()}
+ // shine and sparkles
+ if(st>=2){c.fillStyle='rgba(255,255,255,'+(st===3?.75:.45)+')';c.beginPath();c.ellipse(-s*.22,-s*.16,s*.16,s*.05,-.4,0,6.29);c.fill()}
+ if(st===3){c.fillStyle='#fff';for(const[a,b,r]of[[-.8,-.55,.09],[.82,-.48,.07],[.7,.42,.06]]){c.save();c.translate(a*s,b*s);c.beginPath();for(let i=0;i<8;i++){const rr=i%2?r*.3:r;const aa=i*Math.PI/4;c.lineTo(Math.cos(aa)*rr*s,Math.sin(aa)*rr*s)}c.closePath();c.fill();c.strokeStyle='#e0b018';c.lineWidth=1;c.stroke();c.restore()}}
+ if(st===0){c.strokeStyle='rgba(90,80,60,.5)';c.lineWidth=1.5;for(const sx of[-.1,.15]){c.beginPath();c.moveTo(sx*s,-s*.42);c.quadraticCurveTo((sx+.06)*s,-s*.55,sx*s,-s*.66);c.stroke()}}
  c.restore()}
-function dishCanvas(id,px){const cv2=document.createElement('canvas');cv2.width=cv2.height=px*2;const c=cv2.getContext('2d');drawDish(c,id,px,px*1.05,px*.92);return cv2}
+function dishCanvas(id,px,st){const cv2=document.createElement('canvas');cv2.width=cv2.height=px*2;const c=cv2.getContext('2d');drawDish(c,id,px,px*1.05,px*.92,st);return cv2}
+function starRow(n,size){const w=document.createElement('span');w.className='mstars';w.setAttribute('aria-label',n+' Michelin star'+(n===1?'':'s'));for(let i=0;i<3;i++){const e=document.createElement('i');if(i>=n)e.className='off';if(size)e.style.width=e.style.height=size+'px';w.append(e)}return w}
+/* cookware art: side view, material by grade */
+function drawTool(c,t,g,x,y,s){const G=GRADES[g];c.save();c.translate(x,y);c.lineWidth=Math.max(1.5,s*.06);c.strokeStyle='#1d1512';c.lineJoin='round';
+ const body=c.createLinearGradient(-s,0,s,0);body.addColorStop(0,G.c);body.addColorStop(.4,G.c2);body.addColorStop(1,G.c);
+ const shape=()=>{c.beginPath();if(t==='pot'){c.moveTo(-s*.75,-s*.35);c.lineTo(s*.75,-s*.35);c.lineTo(s*.7,s*.55);c.quadraticCurveTo(s*.68,s*.7,s*.5,s*.7);c.lineTo(-s*.5,s*.7);c.quadraticCurveTo(-s*.68,s*.7,-s*.7,s*.55);c.closePath()}
+  else if(t==='pan'){c.moveTo(-s*.85,-s*.05);c.lineTo(s*.25,-s*.05);c.lineTo(s*.18,s*.3);c.quadraticCurveTo(s*.15,s*.4,0,s*.4);c.lineTo(-s*.7,s*.4);c.quadraticCurveTo(-s*.82,s*.4,-s*.85,s*.3);c.closePath()}
+  else if(t==='bake'){if(c.roundRect)c.roundRect(-s*.85,-s*.15,s*1.7,s*.6,s*.12);else c.rect(-s*.85,-s*.15,s*1.7,s*.6)}
+  else{c.moveTo(-s*.9,s*.1);c.lineTo(s*.25,s*.1);c.lineTo(s*.25,-s*.18);c.quadraticCurveTo(-s*.5,-s*.22,-s*.9,s*.1);c.closePath()}};
+ if(t==='pot'){c.fillStyle=G.t;for(const sd of[-1,1]){c.beginPath();if(c.roundRect)c.roundRect(sd>0?s*.72:-s*.95,-s*.22,s*.23,s*.14,s*.06);else c.rect(sd>0?s*.72:-s*.95,-s*.22,s*.23,s*.14);c.fill();c.stroke()}}
+ if(t==='pan'){c.fillStyle=G.t;c.beginPath();if(c.roundRect)c.roundRect(s*.2,-s*.04,s*.75,s*.13,s*.06);else c.rect(s*.2,-s*.04,s*.75,s*.13);c.fill();c.stroke()}
+ if(t==='knife'){c.fillStyle=G.t;c.beginPath();if(c.roundRect)c.roundRect(s*.25,-s*.12,s*.6,s*.24,s*.08);else c.rect(s*.25,-s*.12,s*.6,s*.24);c.fill();c.stroke();c.fillStyle='#e8edf1';for(const r of[.4,.55,.7]){c.beginPath();c.arc(r*s,0,s*.03,0,6.29);c.fill()}}
+ shape();c.fillStyle=body;c.fill();c.stroke();
+ if(t==='pot'){c.fillStyle=G.c2;c.beginPath();c.ellipse(0,-s*.35,s*.78,s*.12,0,0,6.29);c.fill();c.stroke()}
+ c.save();shape();c.clip();
+ if(g===0){c.fillStyle='rgba(120,55,20,.65)';const r=rngOf(hashStr(t));for(let i=0;i<9;i++){c.beginPath();c.arc((r()-.5)*1.6*s,(r()-.2)*.8*s,s*(.04+r()*.08),0,6.29);c.fill()}}
+ if(g===3){c.fillStyle='rgba(138,74,34,.35)';for(let i=0;i<18;i++){c.beginPath();c.arc(((i*37)%17/17-.5)*1.6*s,((i*13)%11/11-.3)*.9*s,s*.04,0,6.29);c.fill()}}
+ if(g===4){c.strokeStyle='rgba(40,46,52,.45)';c.lineWidth=s*.025;for(let k=-4;k<6;k++){c.beginPath();for(let i=0;i<=20;i++){const xx=(-1+i/10)*s,yy=(k*.14+Math.sin(i*.9+k)*.05)*s;if(i)c.lineTo(xx,yy);else c.moveTo(xx,yy)}c.stroke()}}
+ if(g===5){c.fillStyle='rgba(255,255,255,.6)';c.fillRect(-s,-s*.05,s*2,s*.06);c.fillStyle='#f2c21b';c.beginPath();c.arc(-s*.12,s*.18,s*.13,0,6.29);c.fill();c.fillStyle=G.c;c.beginPath();c.arc(-s*.06,s*.15,s*.12,0,6.29);c.fill()}
+ if(g>=2){c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-s*.45,-s*.4,s*.12,s*1.2)}
+ c.restore();
+ if(g===5){c.strokeStyle='#f2c21b';c.lineWidth=s*.07;c.beginPath();if(t==='pot'){c.moveTo(-s*.75,-s*.35);c.lineTo(s*.75,-s*.35)}else if(t==='pan'){c.moveTo(-s*.85,-s*.05);c.lineTo(s*.25,-s*.05)}else if(t==='bake'){c.moveTo(-s*.8,-s*.15);c.lineTo(s*.8,-s*.15)}else{c.moveTo(-s*.9,s*.1);c.lineTo(s*.25,s*.1)}c.stroke();
+  c.fillStyle='#fff';for(const[a,b]of[[-.7,-.6],[.7,-.55]]){c.save();c.translate(a*s,b*s);c.beginPath();for(let i=0;i<8;i++){const rr=i%2?.03:.1;c.lineTo(Math.cos(i*Math.PI/4)*rr*s,Math.sin(i*Math.PI/4)*rr*s)}c.closePath();c.fill();c.restore()}}
+ c.restore()}
+function toolCanvas(t,g,px){const cv2=document.createElement('canvas');cv2.width=cv2.height=px*2;drawTool(cv2.getContext('2d'),t,g,px,px*1.05,px*.82);return cv2}
+function rollStars(t){const o=GRADES[PROF.gear[t]].o;let x=Math.random()*100;for(let i=0;i<4;i++){if(x<o[i])return i;x-=o[i]}return 0}
 function ingCanvas(id,px){const cv2=document.createElement('canvas');cv2.width=cv2.height=px*2;const c=cv2.getContext('2d');if(ING[id])drawIng(c,id,px,px*1.02,px*.8);return cv2}
 function restName(){return PROF.rest||(myName()+"'s Kitchen")}
 function updTitleProf(){const L=lvInfo(PROF.xp);$('trank').textContent='Lv '+L.lv+' · '+L.rank;$('txp').style.width=(L.into/L.need*100).toFixed(1)+'%';$('tnote').textContent=PROF.baskets?(restName()+' · '+PROF.baskets+' picnic basket'+(PROF.baskets>1?'s':'')+' to open!'):restName()+' · market, cookbook and pantry'}
 updTitleProf();
 let pickSlot=-1;
-function tile(kind,id,have,onPick){const I=kind==='i'?ING[id]:RECIPE[id],li=document.createElement('li');li.className='ing r'+I.r+(have?'':' no');li.append(kind==='i'?ingCanvas(id,40):dishCanvas(id,40));
+function tile(kind,id,have,onPick,st){const I=kind==='i'?ING[id]:RECIPE[id],li=document.createElement('li');li.className='ing r'+I.r+(have?'':' no');li.append(kind==='i'?ingCanvas(id,40):dishCanvas(id,40,st));if(kind==='r')li.append(starRow(st|0,12));
  const nm=document.createElement('span');nm.textContent=have||kind==='r'?I.n:'???';const rt=document.createElement('span');rt.className='rt';rt.textContent=RAR[I.r].n;li.append(nm,rt);
  if(have){const c=document.createElement('span');c.className='cnt';c.textContent='×'+have;li.append(c);li.tabIndex=0;li.setAttribute('role','button');li.onclick=onPick;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onPick()}}}
  return li}
@@ -871,13 +955,13 @@ function renderRest(){const L=lvInfo(PROF.xp);PROF.display=PROF.display.map(d=>d
  $('rxpt').textContent=L.into+' / '+L.need+' XP';$('rxp').style.width=(L.into/L.need*100).toFixed(1)+'%';
  $('swins').textContent=PROF.wins;$('sgames').textContent=PROF.games;const found=INGS.filter(a=>PROF.pantry[a[0]]>0).length;$('sfound').textContent=found+'/'+INGS.length;
  $('ropen').textContent='Open picnic basket ('+PROF.baskets+')';$('ropen').disabled=!PROF.baskets;
- $('rcoins').textContent=PROF.coins.toLocaleString();const nd=Object.values(PROF.dishes).filter(v=>v>0).length;$('rdishes').textContent=nd+' of '+RECIPES.length+' dishes on your menu';
+ $('rcoins').textContent=PROF.coins.toLocaleString();const nd=RECIPES.filter(r=>dishTotal(r[0])>0).length;$('rgear').textContent=TOOLS.map(([t])=>GRADES[PROF.gear[t]].n).every((n,i,a)=>n===a[0])?'All '+GRADES[PROF.gear.pot].n:'Best: '+GRADES[Math.max(...TOOLS.map(([t])=>PROF.gear[t]))].n;$('rdishes').textContent=nd+' of '+RECIPES.length+' dishes on your menu';
  const sl=$('slots');sl.textContent='';PROF.display.forEach((d,i)=>{const b=document.createElement('button');b.type='button';b.className='slot'+(i===pickSlot?' pick':'');
-  if(d){const[t,id]=d.split(':'),I=t==='i'?ING[id]:RECIPE[id];b.classList.add('r'+I.r);b.append(t==='i'?ingCanvas(id,40):dishCanvas(id,40));const tx=document.createElement('span');tx.textContent=I.n;tx.style.color=RAR[I.r].c;b.append(tx)}
+  if(d){const[t,id,st]=d.split(':'),I=t==='i'?ING[id]:RECIPE[id];b.classList.add('r'+I.r);b.append(t==='i'?ingCanvas(id,40):dishCanvas(id,40,+st));if(t==='r')b.append(starRow(+st,12));const tx=document.createElement('span');tx.textContent=I.n;tx.style.color=RAR[I.r].c;b.append(tx)}
   else{const t=document.createElement('em');t.textContent='Empty spot';b.append(t)}
   b.onclick=()=>{pickSlot=pickSlot===i?-1:i;renderRest();if(pickSlot>=0)$('menu').scrollIntoView({behavior:'smooth',block:'start'})};sl.append(b)});
  $('pickban').hidden=pickSlot<0;if(pickSlot>=0)$('pickt').textContent='Pick a dish or ingredient for spot '+(pickSlot+1);
- const mu=$('menu');mu.textContent='';let any=0;for(const r of RECIPES){const have=PROF.dishes[r[0]]||0;if(!have)continue;any++;mu.append(tile('r',r[0],have,()=>placeDisplay('r:'+r[0])))}$('menuhint').hidden=!!any;
+ const mu=$('menu');mu.textContent='';let any=0;for(const r of RECIPES){const arr=PROF.dishes[r[0]];if(!arr)continue;for(let st=3;st>=0;st--){if(!arr[st])continue;any++;mu.append(tile('r',r[0],arr[st],()=>placeDisplay('r:'+r[0]+':'+st),st))}}$('menuhint').hidden=!!any;
  const od=$('odds');od.textContent='Basket odds per ingredient: ';RAR.forEach((r,i)=>{const sp=document.createElement('span');sp.className='r'+i;sp.textContent=r.n+' '+r.p+'%';od.append(sp)});
  const ul=$('pantry');ul.textContent='';for(const a of INGS){const id=a[0];ul.append(tile('i',id,PROF.pantry[id]||0,()=>placeDisplay('i:'+id)))}}
 $('myrest').onclick=()=>{pickSlot=-1;$('rnedit').hidden=true;renderRest();setScreen('rest')};
@@ -905,15 +989,35 @@ $('tsell').onclick=()=>{mTab='sell';mConfirm=null;renderMarket()};$('tbuy').oncl
 $('mback').onclick=()=>{renderRest();setScreen('rest')};
 /* ---------- Cookbook ---------- */
 function canCook(r){return Object.entries(r.need).every(([k,n])=>(PROF.pantry[k]||0)>=n)}
+function oddsBar(g){const o=GRADES[g].o,box=document.createElement('div');const bar=document.createElement('div');bar.className='odbar';const cols=['#b9ae9c','#f2a39c','#e5482d','#9c1a10'];
+ o.forEach((v,i)=>{if(!v)return;const e=document.createElement('i');e.style.width=v+'%';e.style.background=cols[i];bar.append(e)});const lg=document.createElement('div');lg.className='odleg';
+ o.forEach((v,i)=>{const sp=document.createElement('span');sp.textContent=i+'★ '+v+'%';sp.style.color=i>=2?'#9c1a10':'#5a4a40';lg.append(sp)});box.append(bar,lg);return box}
 function renderCook(){const box=$('clist');box.textContent='';
  const list=RECIPES.map(a=>RECIPE[a[0]]).sort((a,b)=>(canCook(b)-canCook(a))||(a.r-b.r));
- for(const r of list){const el=document.createElement('div');el.className='rec r'+r.r;el.append(dishCanvas(r.id,36));
-  const d=document.createElement('div'),h=document.createElement('h4');h.textContent=r.n;const rt=document.createElement('span');rt.className='rt';rt.textContent=RAR[r.r].n+' dish';
-  const nd=document.createElement('div');nd.className='need';for(const[k,n]of Object.entries(r.need)){const have=PROF.pantry[k]||0,sp=document.createElement('span');if(have<n)sp.className='miss';sp.textContent=(PROF.pantry[k]>0||have>=n?ING[k].n:ING[k].n)+' '+Math.min(have,n)+'/'+n;nd.append(sp)}
+ for(const r of list){const el=document.createElement('div');el.className='rec r'+r.r;const best=[3,2,1,0].find(i=>PROF.dishes[r.id]&&PROF.dishes[r.id][i]>0);el.append(dishCanvas(r.id,36,best==null?1:best));
+  const d=document.createElement('div'),h=document.createElement('h4');h.textContent=r.n;const rt=document.createElement('span');rt.className='rt';const t=TOOLFOR[r.id],g=PROF.gear[t];rt.textContent=RAR[r.r].n+' dish · '+GRADES[g].n+' '+TOOLN[t];
+  const nd=document.createElement('div');nd.className='need';for(const[k,n]of Object.entries(r.need)){const have=PROF.pantry[k]||0,sp=document.createElement('span');if(have<n)sp.className='miss';sp.textContent=ING[k].n+' '+Math.min(have,n)+'/'+n;nd.append(sp)}
   const btn=document.createElement('button');btn.type='button';btn.textContent='Cook it';const ok=canCook(r);btn.disabled=!ok;if(ok)btn.className='red';
-  btn.onclick=()=>{if(!canCook(r))return;for(const[k,n]of Object.entries(r.need))PROF.pantry[k]-=n;PROF.dishes[r.id]=(PROF.dishes[r.id]||0)+1;PROF.display=PROF.display.map(x=>dispOk(x)?x:null);saveProf();boot();snd(()=>SFX.appear(2),1);toast(r.n+' is on your menu!');renderCook()};
-  const on=document.createElement('span');on.className='on';const c=PROF.dishes[r.id]||0;on.textContent=c?'On your menu ×'+c:'';
-  d.append(h,rt,nd,btn,on);el.append(d);box.append(el)}}
+  btn.onclick=()=>{if(!canCook(r))return;for(const[k,n]of Object.entries(r.need))PROF.pantry[k]-=n;const st=rollStars(t);PROF.dishes[r.id]=PROF.dishes[r.id]||[0,0,0,0];PROF.dishes[r.id][st]++;PROF.display=PROF.display.map(x=>dispOk(x)?x:null);saveProf();boot();showCooked(r,st,t)};
+  const on=document.createElement('span');on.className='on';const c=dishTotal(r.id);on.textContent=c?'On your menu ×'+c:'';
+  d.append(h,rt,oddsBar(g),nd,btn,on);if(best!=null){const bs=document.createElement('div');bs.className='odleg';bs.append('Best so far: ',starRow(best,12));d.append(bs)}el.append(d);box.append(el)}}
+const VERDICT=['Edible… just about.','Nicely done!','Outstanding plate!','Perfection! A three-star masterpiece!'];
+function showCooked(r,st,t){const cvx=$('ckcv'),c=cvx.getContext('2d');c.clearRect(0,0,440,440);drawDish(c,r.id,220,232,200,st);
+ $('ckfrom').textContent='Cooked in your '+GRADES[PROF.gear[t]].n+' '+TOOLN[t];$('ckname').textContent=r.n;$('ckverdict').textContent=VERDICT[st];
+ const sw=$('ckstars');sw.textContent='';sw.append(starRow(st));setScreen('cooked');
+ snd(()=>st>=2?SFX.appear(0):SFX.pickup(1),1);if(st===3){buzz([40,30,40,30,120])}}
+$('ckmore').onclick=()=>{renderCook();setScreen('cook')};$('ckrest').onclick=()=>{renderRest();setScreen('rest')};
+/* ---------- cookware shop ---------- */
+function renderGear(){$('gcoins').textContent=PROF.coins.toLocaleString();const box=$('glist');box.textContent='';
+ for(const[t,name]of TOOLS){const g=PROF.gear[t],el=document.createElement('div');el.className='tool';el.append(toolCanvas(t,g,42));const d=document.createElement('div'),h=document.createElement('h4');h.textContent=name;
+  const gr=document.createElement('div');gr.className='gr';gr.textContent=GRADES[g].n+' · grade '+(g+1)+' of '+GRADES.length;gr.style.color=g===5?'#b8860b':g>=3?'#8a4a22':'#5a4a40';
+  const uses=document.createElement('div');uses.className='odleg';uses.textContent='Used for: '+RECIPES.filter(a=>TOOLFOR[a[0]]===t).map(a=>a[1]).join(', ');
+  d.append(h,gr,oddsBar(g),uses);
+  if(g<GRADES.length-1){const N=GRADES[g+1],btn=document.createElement('button');btn.type='button';const coin=document.createElement('span');coin.className='coin';btn.append('Upgrade to '+N.n+' · ',coin,' '+N.p.toLocaleString());btn.disabled=PROF.coins<N.p;if(!btn.disabled)btn.className='red';
+   btn.onclick=()=>{if(PROF.coins<N.p)return;PROF.coins-=N.p;PROF.gear[t]=g+1;saveProf();boot();snd(()=>SFX.appear(0),1);toast(name+' upgraded to '+N.n+'!');renderGear()};d.append(btn)}
+  else{const m=document.createElement('p');m.className='k';m.textContent='Fully upgraded!';d.append(m)}
+  el.append(d);box.append(el)}}
+$('togear').onclick=()=>{renderGear();setScreen('gear')};$('gback').onclick=()=>{renderRest();setScreen('rest')};
 $('tocook').onclick=()=>{renderCook();setScreen('cook')};
 $('cback').onclick=()=>{renderRest();setScreen('rest')};
 /* basket opening */
