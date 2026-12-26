@@ -345,12 +345,14 @@ label{font-weight:900;display:flex;flex-direction:column;gap:6px}
 </div></section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="this.remove()"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <div id="rot">Turn your phone upright to cook</div>
 
 <script>
 {
 const $=i=>document.getElementById(i);
-const W=1800,H=2800,CELL=10,GW=W/CELL,GH=H/CELL,DUR=90,PR=38,TR=26,PU_EVERY=15000,POP=10,MAXSH=9,COST=12,VERSION='19',RAT_GAP=10000,VIEW_W=950,VIEW_H=1000,JUMP=.6,STATION_CD=12000,WS=.6,FIXED_THROW=true,THROW_D=PR*6,THROW_W=PR*2.4;
+const W=1800,H=2800,CELL=10,GW=W/CELL,GH=H/CELL,DUR=90,PR=38,TR=26,PU_EVERY=15000,POP=10,MAXSH=9,COST=12,VERSION='20',RAT_GAP=10000,VIEW_W=950,VIEW_H=1000,JUMP=.6,STATION_CD=12000,WS=.6,FIXED_THROW=true,THROW_D=PR*6,THROW_W=PR*2.4;
 const COLORS=['#e5482d','#8cc63f','#b5195b','#f2c21b'],DARK=['#9c2a16','#557a1f','#6e0d36','#a07c00'];
 const CNAMES=['Tomato','Pea','Borscht','Chowder'];
 const SPAWNS=[[900,2650],[900,150],[150,1400],[1650,1400]];
@@ -711,9 +713,24 @@ function init3D(){const T=window.THREE;if(!T)return null;
   for(const s of[-1,1]){const e=mesh(SPH,p,4,5,2);e.position.set(18,24,s*6);rat.add(e)}const n=mesh(SPH,p,3);n.position.set(33,14,0);rat.add(n);const tl=mesh(CYL,p,1.6,40,1.6);tl.rotation.z=Math.PI/2+.2;tl.position.set(-38,8,0);rat.add(tl)}
  rat.visible=false;scene.add(rat);
  // chef rigs
- const rigs=new Map();
+ const rigs=new Map();let FAT=null;
+ if(T.GLTFLoader){try{new T.GLTFLoader().load('chef_fat.glb',g=>{g.scene.traverse(o=>{if(o.isMesh&&o.material){const m=o.material;if('metalness'in m){m.metalness=Math.min(m.metalness,.15);m.roughness=Math.max(m.roughness,.45)}if(m.name==='Steel')m.color=new T.Color(0xc3cad2)}});const box=new T.Box3().setFromObject(g.scene),h=box.max.y-box.min.y;FAT={scene:g.scene,clips:g.animations,scale:138/h,minY:box.min.y};for(const R of rigs.values())R.bd='';},undefined,e=>console.error(e))}catch(e){console.error(e)}}
+ const apronMat={};const tint=(m,ci)=>{const k=m.name+ci;if(!apronMat[k]){const n=m.clone();n.color=new T.Color(COLORS[ci]);if(m.name==='Soup')n.color.multiplyScalar(.85);apronMat[k]=n}return apronMat[k]};
+ function makeChefGLB(P){const root=new T.Group(),wrap=new T.Group();root.add(wrap);
+  const model=T.SkeletonUtils?T.SkeletonUtils.clone(FAT.scene):FAT.scene.clone(true);model.scale.setScalar(FAT.scale);model.position.y=-FAT.minY*FAT.scale;model.rotation.y=Math.PI/2;wrap.add(model);
+  const hats=[];model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const m=o.material;if(m&&(m.name==='ApronRed'||m.name==='Soup'))o.material=tint(m,P.ci)}if(/^Toque/.test(o.name))hats.push(o)});
+  const mixer=new T.AnimationMixer(model),clip=n=>FAT.clips.find(c=>c.name===n);const walk=clip('Walk')&&mixer.clipAction(clip('Walk')),idle=clip('Idle')&&mixer.clipAction(clip('Idle'));
+  if(walk){walk.play();walk.setEffectiveWeight(0)}if(idle){idle.play();idle.setEffectiveWeight(1)}
+  const armR=model.getObjectByName('upperarm_R')||model.getObjectByName('upperarm.R');
+  const helm=new T.Group();helm.visible=false;helm.position.set(2,124,0);wrap.add(helm);{const pm=mat(0xaeb7bf);const pc2=mesh(CYL,pm,25,20,25);pc2.position.y=6;helm.add(pc2);for(const sd of[-1,1]){const hd=mesh(BOX,mat(0x5b6470),6,4,8);hd.position.set(0,10,sd*27);helm.add(hd)}}
+  const shadow=new T.Mesh(DISC,new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.25,depthWrite:false}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
+  const you=new T.Mesh(RING,new T.MeshBasicMaterial({color:new T.Color(COLORS[P.ci]),transparent:true,opacity:.9,side:T.DoubleSide,depthWrite:false}));you.rotation.x=-Math.PI/2;you.visible=false;scene.add(you);
+  const aura=mesh(SPH,new T.MeshBasicMaterial({color:0xd6e678,transparent:true,opacity:.22,depthWrite:false}),1);aura.visible=false;root.add(aura);
+  const ice=mesh(BOX,new T.MeshLambertMaterial({color:0xaadcff,transparent:true,opacity:.5}),1);ice.visible=false;root.add(ice);
+  const tg=tagTex(),tag=new T.Sprite(new T.SpriteMaterial({map:tg.t,transparent:true,depthTest:false}));tag.scale.set(120,45,1);root.add(tag);
+  scene.add(root);return{glb:true,root,wrap,model,mixer,walk,idle,armR,hats,helm,shadow,you,aura,ice,tag,tg,ph:Math.random()*6,bd:P.bd}}
  function tagTex(){const c=document.createElement('canvas');c.width=256;c.height=96;return{c,t:new T.CanvasTexture(c),key:''}}
- function makeChef(P){const thin=P.bd==='t',u={leg:thin?42:30,bx:thin?24:40,by:thin?50:40,bz:thin?22:37,hr:thin?17:19};
+ function makeChef(P){if(P.bd!=='t'&&FAT)return makeChefGLB(P);const thin=P.bd==='t',u={leg:thin?42:30,bx:thin?24:40,by:thin?50:40,bz:thin?22:37,hr:thin?17:19};
   const root=new T.Group(),hips=new T.Group(),torso=new T.Group();root.add(hips);hips.add(torso);
   const white=mat(0xffffff),skin=mat(0xf0c294),dark=mat(0x2b2f36),apr=soupMat[P.ci];
   const legs=[];for(const s of[-1,1]){const pv=new T.Group();pv.position.set(0,0,s*u.bz*.42);const l=mesh(CYL,dark,7,u.leg,7);l.position.y=-u.leg/2;pv.add(l);const sh=mesh(SPH,mat(0x1d1512),11,6,8);sh.position.set(5,-u.leg,0);pv.add(sh);hips.add(pv);legs.push([pv,s])}
@@ -763,6 +780,15 @@ function init3D(){const T=window.THREE;if(!T)return null;
     const sp=Math.hypot(P.vx,P.vy),a=Math.min(1,sp/260);R.ph+=sp*dt/(R.bd==='t'?21:16);
     const jh=P.jt>0?Math.sin(Math.PI*cl(1-P.jt/JUMP,0,1))*115:(P.air?Math.sin(Math.PI*cl((now-P.airT)/(JUMP*1000),0,1))*115:0);
     R.root.position.set(P.x,0,P.y);R.root.rotation.y=-P.face;
+    if(R.glb){if(R.walk){R.walk.setEffectiveWeight(a);R.walk.timeScale=.7+sp/230}if(R.idle)R.idle.setEffectiveWeight(1-a);R.mixer.update(dt);
+     if(R.armR&&P.swing>0)R.armR.rotation.x+=Math.sin(P.swing/.3*Math.PI)*-1.4;
+     R.wrap.position.y=Math.abs(Math.sin(R.ph))*7*a+jh;R.wrap.rotation.x=Math.sin(R.ph)*.2*a;R.wrap.rotation.z=-.1*a;
+     const f=Math.min(P.fat,POP),wob=1+Math.sin(P.wob*40)*P.wob*.12;R.wrap.scale.set((1+.07*f)*wob,(1+.015*f)*wob,(1+.07*f)*wob);
+     for(const hh of R.hats)hh.visible=!(P.ef&4);R.helm.visible=!!(P.ef&4);
+     R.aura.visible=!!(P.ef&2);if(R.aura.visible){const k=1+.06*Math.sin(now/180);R.aura.scale.set(75*k,95*k,75*k);R.aura.position.y=70}
+     R.ice.visible=!!(P.ef&8);if(R.ice.visible){R.ice.scale.set(115,165,115);R.ice.position.y=82}
+     const rr=rad(P);R.shadow.position.set(P.x+6,.9,P.y+8);R.shadow.scale.set(rr*1.15*(1-jh/300),rr*(1-jh/300),1);R.you.position.set(P.x,1.1,P.y);R.you.scale.set(rr+16,rr+16,1);
+     R.tag.position.y=172+jh;drawTag(R,P);continue}
     R.hips.position.y=R.u.leg+Math.abs(Math.sin(R.ph))*8*a+jh;R.torso.rotation.x=Math.sin(R.ph)*.3*a;R.torso.rotation.z=-.14*a;
     for(const[pv,s]of R.legs)pv.rotation.z=(jh>0?.5*s:s*Math.sin(R.ph)*.95*a);
     R.pot.rotation.x=Math.sin(R.ph+.6)*.45*a;R.armL.rotation.x=-Math.sin(R.ph)*.15*a;
